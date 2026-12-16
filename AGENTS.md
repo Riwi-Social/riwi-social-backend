@@ -1,39 +1,31 @@
-# AGENTS.md
+# AGENTS.md — Riwi Social Backend (NestJS + Reglas del Proyecto)
 
-## NestJS
+Ver también `GEMINI.md`, `contracts/api-and-events.md` y `docs/BUSINESS_RULES.md`.
 
-This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
+## Stack y Convenciones de NestJS (Versión del Proyecto)
+- **Documentación oficial actualizada:** `https://docs.nestjs.com/llms.txt` (útil porque esta versión de NestJS es más reciente que el entrenamiento base).
+- **ESM estricto:** Este proyecto y los paquetes de NestJS son **ESM only**:
+  - Los imports relativos **deben terminar en `.js`** (ej. `import { UsersService } from './users.service.js';`).
+  - `__dirname` **no existe**; usar `import.meta.dirname`.
+- **Testing con Vitest:** Los tests corren en **Vitest** (`npm test`, `npm run test:e2e`), con unit tests en `*.spec.ts` junto al código y e2e en `test/`. Usar `vi.fn()` (NO `jest.fn()`).
+- **Paquetes oficiales de NestJS a priorizar:** `@nestjs/typeorm`, `@nestjs/swagger`, `@nestjs/websockets`, `@nestjs/config`, `@nestjs/event-emitter`, `@nestjs/schedule`, `@nestjs/throttler`, `@nestjs/resilience` (timeouts/retries).
+- **Validación:** Usamos `class-validator` + `ValidationPipe` global (compatible con esta versión; también soporta Standard Schema/Zod si se requiere).
+- **Punto de entrada:** `src/main.ts` levanta en `PORT` (default `3000`); `src/app.module.ts` es el módulo raíz.
 
-Nest has first-party packages for these, so check them before adding another library or writing your own:
-
-- Databases: [`@nestjs/typeorm`](https://docs.nestjs.com/data/typeorm.md), [`@nestjs/drizzle`](https://docs.nestjs.com/data/drizzle.md), [`@nestjs/mongoose`](https://docs.nestjs.com/data/mongodb.md), [`@nestjs/sequelize`](https://docs.nestjs.com/data/sequelize.md).
-- OpenAPI: [`@nestjs/swagger`](https://docs.nestjs.com/openapi/introduction.md). GraphQL: [`@nestjs/graphql`](https://docs.nestjs.com/graphql/quick-start.md). WebSockets: [`@nestjs/websockets`](https://docs.nestjs.com/websockets/gateways.md). Microservices: [`@nestjs/microservices`](https://docs.nestjs.com/microservices/basics.md).
-- Sign-in: [`@nestjs/authentication`](https://docs.nestjs.com/security/authentication.md). Permissions: [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization.md). Rate limiting: [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md).
-- Configuration: [`@nestjs/config`](https://docs.nestjs.com/application/configuration.md). Caching: [`@nestjs/cache-manager`](https://docs.nestjs.com/data/caching.md). Health checks: [`@nestjs/terminus`](https://docs.nestjs.com/reliability/terminus.md). Events inside the app: [`@nestjs/event-emitter`](https://docs.nestjs.com/application/events.md).
-- Email: [`@nestjs/mail`](https://docs.nestjs.com/application/mail.md). Files, S3 included: [`@nestjs/storage`](https://docs.nestjs.com/application/file-storage.md). Translations: [`@nestjs/i18n`](https://docs.nestjs.com/application/i18n.md).
-- Retries, timeouts and circuit breakers: [`@nestjs/resilience`](https://docs.nestjs.com/reliability/resilience.md).
-- Idempotency keys: [`@nestjs/idempotency`](https://docs.nestjs.com/reliability/idempotency.md). Transactional outbox: [`@nestjs/outbox`](https://docs.nestjs.com/reliability/outbox.md). Sending and receiving webhooks: [`@nestjs/webhooks`](https://docs.nestjs.com/http/webhooks.md).
-- Queues: [`@nestjs/bullmq`](https://docs.nestjs.com/application/queues.md). Scheduled jobs: [`@nestjs/schedule`](https://docs.nestjs.com/application/task-scheduling.md).
-- Running a scheduled job on one instance, and locks: [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks.md). Processes that take days: [`@nestjs/workflows`](https://docs.nestjs.com/reliability/workflows.md).
-- Language models, tools and agents: [`@nestjs/ai`](https://docs.nestjs.com/ai/overview.md). MCP servers: [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview.md).
-
-Validation works with Zod, Valibot, ArkType or any other Standard Schema library, with no classes or decorator metadata: `StandardSchemaValidationPipe` with `@Body({ schema })` or `@Param('id', { schema })` (https://docs.nestjs.com/application/validation.md). `class-validator` still works, through `ValidationPipe`.
-
-`NodeAdapter` from `@nestjs/platform-node` is the fastest HTTP adapter, ahead of Fastify (https://docs.nestjs.com/http/performance.md).
-
-A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
-
-Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
-
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
-
-When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
-
-## Production data: NestJS Observe
-
-This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.
-
-When a task depends on how the app behaves in production - an error users hit, a slow endpoint, a failing job, whether a release made things worse - work from that data, not from the code alone:
-
-- The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
-- Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+## Reglas Obligatorias de Riwi Social
+1. **TypeORM:** `synchronize: false` siempre. Todo cambio de esquema requiere migración versionada en `src/database/migrations/`.
+2. **Slim Controllers & DTOs:** Validar todo payload con `ValidationPipe` (`class-validator`). Nunca exponer Entities ni campos sensibles (`password_hash`, `messages.is_flagged`).
+3. **Concurrencia y Reglas Críticas (`docs/BUSINESS_RULES.md`):**
+   - `RN-01`: Transacción ACID + lock pesimista (`SELECT ... FOR UPDATE`) + índice parcial único para evitar doble PI activo; cancelar `PENDING` en otros PIs al aprobar.
+   - `RN-03`: Liderazgo rotativo inhabilita para **toda la cohorte**.
+   - `RN-04`: Alerta a TL `DEV` cuando el líder cierra la inscripción del equipo (`PATCH /projects/:id/close-recruitment`).
+   - `RN-05`: Baja de líder reasigna automáticamente al miembro más antiguo pendiente de confirmación del TL `DEV`.
+   - `RN-06`: `CohortIsolationGuard` deriva `cohort_id` del JWT (`TL HSE` tiene acceso transversal a todos los clanes).
+   - `RN-07`: Graduación en bloque a `GRADUATE` con opción `excludeUserIds[]` / cambio individual.
+   - `RN-08`: Ventana de edición de post de 10 minutos (`403` pasado el umbral).
+   - `RN-09`: `UNDER_REVIEW` oculto del feed hasta aprobación; purga Cron de `REPORTED` a 15 días preservando `post_content_snapshot` (`ON DELETE SET NULL`).
+   - `RN-10`: Moderación silenciosa asíncrona en chat sin censura.
+   - `RN-12`: Solo `CODER` activo inicia chat 1 a 1 con `GRADUATE`.
+   - `RN-13`: `CvAccessGuard` estricto (dueño, `TL`, `ADMIN`, o token shortlist vigente de 7 días).
+   - `RN-14`: Fallback automático `bio_en -> bio_es`.
+4. **Verificación:** Correr `npx tsc --noEmit`, `npm run build` y `npm test` (Vitest) antes de cerrar cada tarea.
