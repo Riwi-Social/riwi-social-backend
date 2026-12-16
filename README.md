@@ -1,132 +1,126 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Riwi Social — Backend (`riwi-social-backend`)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend oficial de **Riwi Social**, desarrollado bajo una arquitectura de **Monolito Modular** con NestJS, TypeScript en modo estricto y PostgreSQL. Centraliza la lógica de negocio, seguridad, tiempo real y persistencia para conectar a coders, egresados, Team Leaders (TLs) y el equipo de empleabilidad de Riwi.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Stack Tecnológico
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Framework:** NestJS + TypeScript (`strict: true`, módulo nativo **Node ESM** `"type": "module"`)
+- **Base de Datos y ORM:** PostgreSQL 16 + TypeORM (`synchronize: false`)
+- **Infraestructura Local:** Docker & Docker Compose
+- **Seguridad y Validación:** `bcrypt`, `class-validator`, `class-transformer`
+- **Documentación API:** Swagger / OpenAPI (`/api/docs`)
 
-## Project setup
+---
 
-```bash
-$ npm install
+## Puesta en Marcha (Onboarding)
+
+1. **Clonar el repositorio y ubicarse en la rama `develop`:**
+   ```bash
+   git clone <URL_DEL_REPOSITORIO>
+   cd riwi-social-backend
+   git checkout develop
+   npm install
+   ```
+
+2. **Configurar variables de entorno:**
+   Copia el archivo de ejemplo y ajusta tus credenciales locales:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Levantar la base de datos PostgreSQL en Docker:**
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Ejecutar migraciones y poblar datos iniciales (*Seeds*):**
+   ```bash
+   npm run migration:run
+   npm run seed
+   ```
+
+5. **Iniciar el servidor en modo desarrollo:**
+   ```bash
+   npm run start:dev
+   ```
+
+---
+
+## Arquitectura y Estructura de Carpetas (`src/`)
+
+El proyecto sigue una arquitectura de **Monolito Modular** orientada por dominios de negocio:
+
+```text
+src/
+├── config/                  # Configuración tipada de variables de entorno (database.config.ts)
+├── database/                # Capa de persistencia explícita
+│   ├── data-source.ts       # Instancia DataSource para CLI de TypeORM (synchronize: false)
+│   ├── migrations/          # Migraciones SQL versionadas en TypeScript
+│   └── seeds/               # Scripts idempotentes de población inicial (run-seed.ts)
+├── modules/                 # Dominios funcionales aislados
+│   ├── academic/            # Cohortes, grupos académicos (clanes/rutas) y asignación de TLs
+│   ├── users/               # Usuarios, roles, perfiles bilingües y permisos
+│   ├── feed/                # Muro general y por grupo, comentarios, likes y reportes
+│   ├── projects/            # Proyectos integradores/generales y gestión de integrantes
+│   ├── communication/       # Chat 1:1 y grupal (Socket.IO) y notificaciones
+│   └── employability/       # Shortlists de talento y tokens públicos de visualización
+├── shared/                  # Recursos transversales
+│   └── enums/               # Enums oficiales del dominio alineados con los contratos
+└── main.ts                  # Bootstrap, ValidationPipe global, CORS y Swagger
 ```
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ npm run start
+## Comandos Útiles
 
-# watch mode
-$ npm run start:dev
+| Comando | Descripción |
+| :--- | :--- |
+| `npm run start:dev` | Inicia el servidor NestJS en modo observación (*watch*). |
+| `npm run migration:run` | Aplica las migraciones pendientes en PostgreSQL. |
+| `npm run migration:revert` | Revierte la última migración ejecutada. |
+| `npm run seed` | Ejecuta el script idempotente de semillas (`ADMIN`, cohortes, grupos, `skills` y `badges`). |
+| `npm run build` | Compila el proyecto TypeScript a JavaScript en `dist/`. |
 
-# production mode
-$ npm run start:prod
-```
+---
 
-## Run tests
+## Flujo de Trabajo Git y Convenciones
 
-```bash
-# unit tests
-$ npm run test
+- **Ramas base:** `main` (producción) y `develop` (integración).
+- **Ramas de trabajo:** Siempre desde `develop` usando `kebab-case` en inglés:
+  - `feat/hu-03-typeorm-migrations-seeds`
+  - `fix/hu-05-auth-token-refresh`
+- **Commits (*Conventional Commits*):** En inglés y formato imperativo:
+  - `feat(database): add initial schema migration with check constraints and indexes`
+  - `feat(database): add idempotent seeds for admin, cohorts, groups, skills and badges`
 
-# e2e tests
-$ npm run test:e2e
+---
 
-# test coverage
-$ npm run test:cov
-```
+## Historial Técnico: Hitos Implementados y Resolución de Errores
 
-## Deployment
+Durante la configuración inicial y el desarrollo de la capa de datos (`[HU-01]` y `[HU-03]`), se implementaron decisiones arquitectónicas clave y se resolvieron incidencias propias de entornos modernos con **Node ESM + TypeORM**:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### 1. Implementación Realizada
+* **Configuración Segura (`synchronize: false`):** Se desactivó la sincronización automática de TypeORM tanto en tiempo de ejecución (`AppModule`) como en CLI (`data-source.ts`) para garantizar cambios controlados mediante migraciones versionadas.
+* **Esquema Relacional Robusto:** Se creó la migración inicial (`InitialSchema`) con tipos `ENUM` nativos en PostgreSQL, restricciones de integridad `CHECK` (ej. `end_date >= start_date`, `max_team_size >= min_team_size`), reglas explícitas `ON DELETE` (`CASCADE`, `SET NULL`, `RESTRICT`), índices compuestos para consultas de feed/mensajería e índices parciales únicos.
+* **Seeds Idempotentes:** Se implementó `src/database/seeds/run-seed.ts` dentro de una transacción ACID (`QueryRunner`), permitiendo ejecutar `npm run seed` múltiples veces sin duplicar registros ni romper claves únicas.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 2. Errores Encontrados y Soluciones Aplicadas
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+#### A. `ERR_MODULE_NOT_FOUND` al ejecutar scripts TypeScript bajo Node ESM
+* **Causa:** Al tener `"type": "module"` en `package.json`, Node.js exige resoluciones de módulos ESM estrictas. Ejecutar `ts-node` de forma tradicional fallaba al no encontrar archivos importados sin la extensión `.js` explícita.
+* **Solución:**
+  1. Se actualizaron todas las importaciones relativas en TypeScript para incluir la extensión `.js` (ej. `import { AppDataSource } from '../data-source.js'`).
+  2. Se configuraron los scripts de `package.json` (`typeorm` y `seed`) utilizando el cargador ESM nativo: `node --loader ts-node/esm`.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+#### B. Dependencia Circular en Entidades (`ReferenceError: Cannot access 'Cohort' before initialization`)
+* **Causa:** En modo ESM, los módulos se evalúan estrictamente en orden de importación. La relación bidireccional entre `Cohort` (`@OneToMany`) y `AcademicGroup` (`@ManyToOne`) provocaba que `AcademicGroup` intentara leer la referencia de clase `Cohort` en los metadatos del decorador antes de que `cohort.entity.ts` terminara de inicializarse. Intentar resolverlo con `import type` generó errores de compilación (`TS1361` / `TS7053`) porque TypeORM requiere referencias en tiempo de ejecución.
+* **Solución:** Se mantuvieron las importaciones normales para el tipado estricto de TypeScript, pero se reemplazaron las referencias directas de clase dentro de los decoradores relacionales por **referencias basadas en cadenas de texto (*string-based entity references*)**:
+  * En `Cohort`: `@OneToMany('AcademicGroup', 'cohort')`
+  * En `AcademicGroup`: `@ManyToOne('Cohort', 'academicGroups', { onDelete: 'CASCADE' })`
+  Esto desacopla la evaluación en tiempo de carga del módulo mientras TypeORM resuelve la relación dinámicamente al inicializar el `DataSource`.
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+#### C. `QueryFailedError: relation "cohorts" does not exist` (`42P01`) al correr Seeds
+* **Causa:** Al conectar `run-seed.ts` contra una instancia nueva de PostgreSQL con `synchronize: false`, las tablas aún no existían porque la migración inicial no había sido aplicada.
+* **Solución:** Se estableció el orden obligatorio de inicialización de entorno: levantar PostgreSQL (`docker compose up -d`), ejecutar las migraciones pendientes (`npm run migration:run`) y finalmente poblar los datos base (`npm run seed`).
