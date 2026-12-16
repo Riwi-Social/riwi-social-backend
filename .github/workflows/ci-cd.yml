@@ -4,12 +4,21 @@ on:
   pull_request:
     branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
-    name: Lint, Typecheck, Test & Build
+  quality:
+    name: Project Rules, Typecheck, Lint & Format
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,23 +32,111 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Project rule checks (ESM, TypeORM, Vitest, Secrets)
+        run: npm run check:rules
+
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Lint
         run: npm run lint
 
-      - name: Unit tests
-        run: npm run test
+      - name: Format check
+        run: npm run format:check
+
+  tests:
+    name: Unit & E2E Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests with coverage
+        run: npm run test:cov
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+  security:
+    name: Security & Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production dependency vulnerability audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Ensure no .env files are tracked
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.(example|template)$'; then
+            echo "::error::Tracked .env file detected in repository."
+            exit 1
+          fi
+
+  build:
+    name: Build NestJS & Validate Docker
+    needs: [quality, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build NestJS
         run: npm run build
 
+      - name: Verify production entrypoint exists
+        run: test -f dist/main.js
+
+      - name: Validate docker-compose.yml (when present)
+        if: hashFiles('docker-compose.yml') != ''
+        run: docker compose config -q
+
+      - name: Validate Docker image build (when Dockerfile present)
+        if: hashFiles('Dockerfile') != ''
+        run: docker build -t riwi-social-backend:ci .
+
   deploy:
     name: Deploy Docker Compose to AWS EC2
-    needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [quality, tests, security, build]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'push' &&
+      hashFiles('Dockerfile') != '' &&
+      hashFiles('docker-compose.yml') != ''
+    environment: production
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Deploy via SSH to EC2
         uses: appleboy/ssh-action@v1.2.0
@@ -48,9 +145,14 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
+            set -e
             cd /opt/riwi-social-backend
-            git pull origin main
+            git fetch origin main
+            git checkout main
+            git pull --ff-only origin main
             docker compose build api
-            docker compose run --rm api npm run migration:run
+            if grep -q '"migration:run"' package.json; then
+              docker compose run --rm api npm run migration:run
+            fi
             docker compose up -d --no-deps api
             docker image prune -f
