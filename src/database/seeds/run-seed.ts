@@ -158,4 +158,4 @@ async function runSeed(): Promise<void> {
   }
 }
 
-runSeed();
+void runSeed();
