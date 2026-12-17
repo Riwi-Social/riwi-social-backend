@@ -26,7 +26,10 @@ const DEFAULT_WEBP_QUALITY = 80;
 
 export function buildOptimizedKey(rawKey: string): string {
   const decodedKey = decodeURIComponent(rawKey.replace(/\+/g, ' '));
-  const withoutRawPrefix = decodedKey.replace(/^uploads\/raw\//, 'uploads/optimized/');
+  const withoutRawPrefix = decodedKey.replace(
+    /^uploads\/raw\//,
+    'uploads/optimized/',
+  );
   const currentExt = extname(withoutRawPrefix);
 
   return currentExt
@@ -69,7 +72,11 @@ function resolveS3Client(override?: S3Client): S3Client {
 }
 
 function resolveWebpQuality(override?: number): number {
-  if (typeof override === 'number' && Number.isFinite(override) && override > 0) {
+  if (
+    typeof override === 'number' &&
+    Number.isFinite(override) &&
+    override > 0
+  ) {
     return override;
   }
 
