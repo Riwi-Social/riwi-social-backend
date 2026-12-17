@@ -9,6 +9,7 @@
 ## Propuesta de Organización para Trello (por confirmar)
 
 Cuando apruebes este documento, propongo crear/organizar el tablero de Trello así:
+
 - **Listas:**
   1. `📋 Product Backlog` (o divididas por `Fase 0` a `Fase 5` si prefieres ver el roadmap)
   2. `🔜 Sprint Actual / Por Hacer`
@@ -23,61 +24,62 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 
 ## Resumen del Backlog
 
-| Fase | Días | Módulo / Épica | Historias de Usuario | Requerimientos Cubiertos |
-| :--- | :---: | :--- | :--- | :--- |
-| **Fase 0** | 1–3 | Épica 0: Infraestructura y Base Técnica | `HU-01` a `HU-05` | RNF-01 a RNF-05, RF-03/08 (Media) |
-| **Fase 1** | 4–7 | Épica 1: Identidad, Perfiles y Gobernanza | `HU-06` a `HU-13` | RF-01 a RF-07, RN-05, RN-06, RN-07, RN-13, RN-14 |
-| **Fase 2** | 8–11 | Épica 2: Feed Segmentado y Moderación IA | `HU-14` a `HU-18` | RF-08 a RF-12, RN-06, RN-08, RN-09, RN-11 |
-| **Fase 3** | 12–15 | Épica 3: Proyectos Integradores y Badges | `HU-19` a `HU-22` | RF-13 a RF-16, RN-01 a RN-04 |
-| **Fase 4** | 16–19 | Épica 4: Comunicación en Tiempo Real y Jitsi | `HU-23` a `HU-26` | RF-17 a RF-20, RN-10, RN-11, RN-12 |
-| **Fase 4** | 16–19 | Épica 5: Buscador de Talento y Empleabilidad | `HU-27` a `HU-29` | RF-21, RF-23, RN-13, RN-14 |
-| **Fase 5** | 20–21 | Épica 6: Estabilización, QA y Sustentación | `HU-31` a `HU-32` | RNF-01 a RNF-05, Pruebas E2E/Concurrencia |
-| **Post-MVP** | — | Fuera de alcance MVP (Fase 2) | `HU-30` | RF-22 |
+| Fase         | Días  | Módulo / Épica                               | Historias de Usuario | Requerimientos Cubiertos                         |
+| :----------- | :---: | :------------------------------------------- | :------------------- | :----------------------------------------------- |
+| **Fase 0**   |  1–3  | Épica 0: Infraestructura y Base Técnica      | `HU-01` a `HU-05`    | RNF-01 a RNF-05, RF-03/08 (Media)                |
+| **Fase 1**   |  4–7  | Épica 1: Identidad, Perfiles y Gobernanza    | `HU-06` a `HU-13`    | RF-01 a RF-07, RN-05, RN-06, RN-07, RN-13, RN-14 |
+| **Fase 2**   | 8–11  | Épica 2: Feed Segmentado y Moderación IA     | `HU-14` a `HU-18`    | RF-08 a RF-12, RN-06, RN-08, RN-09, RN-11        |
+| **Fase 3**   | 12–15 | Épica 3: Proyectos Integradores y Badges     | `HU-19` a `HU-22`    | RF-13 a RF-16, RN-01 a RN-04                     |
+| **Fase 4**   | 16–19 | Épica 4: Comunicación en Tiempo Real y Jitsi | `HU-23` a `HU-26`    | RF-17 a RF-20, RN-10, RN-11, RN-12               |
+| **Fase 4**   | 16–19 | Épica 5: Buscador de Talento y Empleabilidad | `HU-27` a `HU-29`    | RF-21, RF-23, RN-13, RN-14                       |
+| **Fase 5**   | 20–21 | Épica 6: Estabilización, QA y Sustentación   | `HU-31` a `HU-32`    | RNF-01 a RNF-05, Pruebas E2E/Concurrencia        |
+| **Post-MVP** |   —   | Fuera de alcance MVP (Fase 2)                | `HU-30`              | RF-22                                            |
 
 ---
 
 ## Matriz de Responsables Confirmada (Equipo de 5)
 
-| HU | Fase | Backend / Infra / IA | Frontend |
-| :--- | :---: | :--- | :--- |
-| `HU-01` | Fase 0 | **Sebastian** (CI/CD, contratos) + **Camilo** (NestJS base) | **Sebastian** (React base) |
-| `HU-02` | Fase 0 | **Sebastian** (AWS EC2, RDS, S3, CloudFront, Nginx) | — |
-| `HU-03` | Fase 0 | **Camilo** (TypeORM, migraciones, seeds) | — |
-| `HU-04` | Fase 0 | — | **Sebastian** (Layouts 3 cols, Zustand, TanStack) |
-| `HU-05` | Fase 0 | **Samuel** (Lambda Sharp) + **Camilo** (Presigned URL) | **Sebastian** (`useS3Upload`) |
-| `HU-06` | Fase 1 | **Omar** | **Omar** |
-| `HU-07` | Fase 1 | **Camilo** | **Sebastian** |
-| `HU-08` | Fase 1 | **Camilo** | **Omar** |
-| `HU-09` | Fase 1 | **Jonathan** | **Jonathan** |
-| `HU-10` | Fase 1 | **Samuel** (`PdfGeneratorService`) + **Camilo** (`CvAccessGuard`) | **Jonathan** |
-| `HU-11` | Fase 1 | **Omar** | **Omar** |
-| `HU-12` | Fase 1 | **Camilo** | **Omar** |
-| `HU-13` | Fase 1 | **Camilo** | **Jonathan** |
-| `HU-14` | Fase 2 | **Camilo** | **Jonathan** |
-| `HU-15` | Fase 2 | **Jonathan** | **Jonathan** |
-| `HU-16` | Fase 2 | **Jonathan** | **Jonathan** |
-| `HU-17` | Fase 2 | **Samuel** (IA síncrona 2.5s + reportes) | **Jonathan** |
-| `HU-18` | Fase 2 | **Samuel** (Cola + Few-Shot + Cron 15d) | **Omar** |
-| `HU-19` | Fase 3 | **Camilo** | **Omar** |
-| `HU-20` | Fase 3 | **Camilo** (Lock `RN-01` + Alerta TL DEV) | **Omar** |
-| `HU-21` | Fase 3 | **Omar** | **Omar** |
-| `HU-22` | Fase 3 | **Omar** | **Omar** |
-| `HU-23` | Fase 4 | **Camilo** (Socket.IO Gateway + Chat) | **Sebastian** |
-| `HU-24` | Fase 4 | **Samuel** (Worker IA Chat silencioso) | — |
-| `HU-25` | Fase 4 | **Samuel** (Jitsi metadata) | **Sebastian** (Jitsi + Excalidraw) |
-| `HU-26` | Fase 4 | **Sebastian** (Notifications + EventEmitter) | **Sebastian** |
-| `HU-27` | Fase 4 | **Omar** | **Omar** |
-| `HU-28` | Fase 4 | **Omar** | **Omar** |
-| `HU-29` | Fase 4 | **Sebastian** (`ShortlistTokenGuard` + Showcase API) | **Sebastian** |
-| `HU-30` | Post-MVP | **Samuel** *(Fase 2)* | — |
-| `HU-31` | Fase 5 | **Camilo** + **Samuel** | **Jonathan** + **Omar** |
-| `HU-32` | Fase 5 | **Todo el equipo** (coordina **Sebastian**) | **Todo el equipo** (coordina **Sebastian**) |
+| HU      |   Fase   | Backend / Infra / IA                                              | Frontend                                          |
+| :------ | :------: | :---------------------------------------------------------------- | :------------------------------------------------ |
+| `HU-01` |  Fase 0  | **Sebastian** (CI/CD, contratos) + **Camilo** (NestJS base)       | **Sebastian** (React base)                        |
+| `HU-02` |  Fase 0  | **Sebastian** (AWS EC2, RDS, S3, CloudFront, Nginx)               | —                                                 |
+| `HU-03` |  Fase 0  | **Camilo** (TypeORM, migraciones, seeds)                          | —                                                 |
+| `HU-04` |  Fase 0  | —                                                                 | **Sebastian** (Layouts 3 cols, Zustand, TanStack) |
+| `HU-05` |  Fase 0  | **Samuel** (Lambda Sharp) + **Camilo** (Presigned URL)            | **Sebastian** (`useS3Upload`)                     |
+| `HU-06` |  Fase 1  | **Omar**                                                          | **Omar**                                          |
+| `HU-07` |  Fase 1  | **Camilo**                                                        | **Sebastian**                                     |
+| `HU-08` |  Fase 1  | **Camilo**                                                        | **Omar**                                          |
+| `HU-09` |  Fase 1  | **Jonathan**                                                      | **Jonathan**                                      |
+| `HU-10` |  Fase 1  | **Samuel** (`PdfGeneratorService`) + **Camilo** (`CvAccessGuard`) | **Jonathan**                                      |
+| `HU-11` |  Fase 1  | **Omar**                                                          | **Omar**                                          |
+| `HU-12` |  Fase 1  | **Camilo**                                                        | **Omar**                                          |
+| `HU-13` |  Fase 1  | **Camilo**                                                        | **Jonathan**                                      |
+| `HU-14` |  Fase 2  | **Camilo**                                                        | **Jonathan**                                      |
+| `HU-15` |  Fase 2  | **Jonathan**                                                      | **Jonathan**                                      |
+| `HU-16` |  Fase 2  | **Jonathan**                                                      | **Jonathan**                                      |
+| `HU-17` |  Fase 2  | **Samuel** (IA síncrona 2.5s + reportes)                          | **Jonathan**                                      |
+| `HU-18` |  Fase 2  | **Samuel** (Cola + Few-Shot + Cron 15d)                           | **Omar**                                          |
+| `HU-19` |  Fase 3  | **Camilo**                                                        | **Omar**                                          |
+| `HU-20` |  Fase 3  | **Camilo** (Lock `RN-01` + Alerta TL DEV)                         | **Omar**                                          |
+| `HU-21` |  Fase 3  | **Omar**                                                          | **Omar**                                          |
+| `HU-22` |  Fase 3  | **Omar**                                                          | **Omar**                                          |
+| `HU-23` |  Fase 4  | **Camilo** (Socket.IO Gateway + Chat)                             | **Sebastian**                                     |
+| `HU-24` |  Fase 4  | **Samuel** (Worker IA Chat silencioso)                            | —                                                 |
+| `HU-25` |  Fase 4  | **Samuel** (Jitsi metadata)                                       | **Sebastian** (Jitsi + Excalidraw)                |
+| `HU-26` |  Fase 4  | **Sebastian** (Notifications + EventEmitter)                      | **Sebastian**                                     |
+| `HU-27` |  Fase 4  | **Omar**                                                          | **Omar**                                          |
+| `HU-28` |  Fase 4  | **Omar**                                                          | **Omar**                                          |
+| `HU-29` |  Fase 4  | **Sebastian** (`ShortlistTokenGuard` + Showcase API)              | **Sebastian**                                     |
+| `HU-30` | Post-MVP | **Samuel** _(Fase 2)_                                             | —                                                 |
+| `HU-31` |  Fase 5  | **Camilo** + **Samuel**                                           | **Jonathan** + **Omar**                           |
+| `HU-32` |  Fase 5  | **Todo el equipo** (coordina **Sebastian**)                       | **Todo el equipo** (coordina **Sebastian**)       |
 
 ---
 
 ## Épica 0: Infraestructura, Repositorios y Base Técnica (Fase 0 — Días 1 a 3)
 
 ### HU-01: Configuración de repositorios y pipelines CI/CD
+
 - **Fase:** Fase 0 | **Prioridad:** Crítica | **Trazabilidad:** RNF-04, RNF-05, ADR-02
 - **Historia:** Como **Equipo de Desarrollo**, quiero contar con los repositorios `riwi-social-frontend` y `riwi-social-backend` configurados con TypeScript estricto y GitHub Actions, para trabajar en paralelo con despliegues automatizados y contratos sincronizados.
 - **Criterios de Aceptación:**
@@ -92,6 +94,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Crear workflows de GitHub Actions y configurar GitHub Secrets.
 
 ### HU-02: Provisión de infraestructura base en AWS
+
 - **Fase:** Fase 0 | **Prioridad:** Crítica | **Trazabilidad:** RNF-04, ADR-09
 - **Historia:** Como **Arquitecto / DevOps**, quiero aprovisionar la infraestructura base en AWS (EC2, RDS PostgreSQL, S3, CloudFront), para desplegar el MVP de forma segura y dentro del presupuesto.
 - **Criterios de Aceptación:**
@@ -106,6 +109,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Configurar buckets S3 (`raw/` con lifecycle 24h y `optimized/`) y distribución CloudFront.
 
 ### HU-03: Configuración de PostgreSQL, migraciones TypeORM y seeds base
+
 - **Fase:** Fase 0 | **Prioridad:** Crítica | **Trazabilidad:** RNF-05, ADR-03
 - **Historia:** Como **Desarrollador Backend**, quiero configurar TypeORM con `synchronize: false`, migraciones versionadas y seeds iniciales, para garantizar la integridad referencial y reproducibilidad de la base de datos.
 - **Criterios de Aceptación:**
@@ -118,6 +122,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar scripts de `seeds/` ejecutables en entorno local y staging.
 
 ### HU-04: Layout base responsivo de 3 columnas y arquitectura de estado Frontend
+
 - **Fase:** Fase 0 | **Prioridad:** Alta | **Trazabilidad:** RNF-01, ADR-04
 - **Historia:** Como **Usuario de la plataforma**, quiero navegar sobre una interfaz limpia de 3 columnas en escritorio y adaptativa en móvil, para acceder de forma intuitiva al feed, navegación y widgets contextuales.
 - **Criterios de Aceptación:**
@@ -131,6 +136,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar `api-client.ts` con interceptores de auth y manejo de errores.
 
 ### HU-05: Pipeline multimedia de Presigned URLs S3 y optimización a WebP
+
 - **Fase:** Fase 0 | **Prioridad:** Alta | **Trazabilidad:** RF-03, RF-08, RNF-02, ADR-06
 - **Historia:** Como **Usuario**, quiero que las imágenes de perfil y publicaciones se suban directamente a S3 y se optimicen a formato WebP, para reducir el peso entre 60% y 80% sin sobrecargar el servidor backend.
 - **Criterios de Aceptación:**
@@ -148,6 +154,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Épica 1: Gobernanza Académica, Identidad y Perfiles (Módulo 1 — Fase 1 — Días 4 a 7)
 
 ### HU-06: Gestión de Cohortes, Clanes/Rutas y asignación de Team Leaders
+
 - **Fase:** Fase 1 | **Prioridad:** Crítica | **Trazabilidad:** RF-01
 - **Historia:** Como **Administrador**, quiero crear y editar cohortes (incluyendo reajuste de fechas en curso), clanes/rutas y asignar Team Leaders por especialidad (`DEV`, `HSE`, `ENGLISH`), para estructurar el entorno académico de Riwi.
 - **Criterios de Aceptación:**
@@ -161,6 +168,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir vistas de gestión académica en `modules/administration/` (Frontend).
 
 ### HU-07: Autenticación JWT y cambio obligatorio de contraseña provisional
+
 - **Fase:** Fase 1 | **Prioridad:** Crítica | **Trazabilidad:** RF-02, RNF-03
 - **Historia:** Como **Usuario registrado**, quiero iniciar sesión con mis credenciales asignadas y cambiar mi contraseña provisional, para acceder de forma segura a la plataforma según mi rol.
 - **Criterios de Aceptación:**
@@ -175,6 +183,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir pantallas de Login y Cambio de Contraseña en `modules/auth/` (Frontend).
 
 ### HU-08: Aprovisionamiento masivo de usuarios vía CSV e individual
+
 - **Fase:** Fase 1 | **Prioridad:** Crítica | **Trazabilidad:** RF-02
 - **Historia:** Como **Administrador**, quiero cargar masivamente hasta ~200 coders mediante un archivo CSV o dar de alta usuarios individuales, para matricular rápidamente una cohorte sin registro público.
 - **Criterios de Aceptación:**
@@ -187,6 +196,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir interfaz de carga CSV con vista previa de errores y alta individual en Frontend.
 
 ### HU-09: Perfil técnico bilingüe (ES/EN), skills, enlaces y avatar WebP
+
 - **Fase:** Fase 1 | **Prioridad:** Alta | **Trazabilidad:** RF-03, RN-14
 - **Historia:** Como **Coder o Egresado**, quiero editar mi perfil técnico en español e inglés, agregar mis enlaces de GitHub/LinkedIn, mis skills y mi avatar WebP, para proyectar mi marca profesional ante Riwi y empresas aliadas.
 - **Criterios de Aceptación:**
@@ -199,6 +209,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir vista y formulario de edición de perfil bilingüe en `modules/profile/`.
 
 ### HU-10: Generación y descarga de CV dinámico en PDF bilingüe con privacidad estricta
+
 - **Fase:** Fase 1 | **Prioridad:** Alta | **Trazabilidad:** RF-04, RN-13, RN-14
 - **Historia:** Como **Coder, TL, Admin o Empresa autorizada**, quiero generar y descargar la hoja de vida en PDF en español o inglés, respetando estrictas reglas de privacidad, para usarla en procesos de empleabilidad.
 - **Criterios de Aceptación:**
@@ -212,6 +223,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Conectar botón de descarga de CV (ES/EN) en el perfil del usuario.
 
 ### HU-11: Gestión de permisos horarios por Team Leaders
+
 - **Fase:** Fase 1 | **Prioridad:** Media | **Trazabilidad:** RF-05
 - **Historia:** Como **Team Leader**, quiero emitir y revocar permisos horarios temporales para los coders de mi grupo, para llevar control de ausencias o salidas y que sean visibles en su perfil.
 - **Criterios de Aceptación:**
@@ -224,6 +236,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Crear panel de gestión horaria para TLs y badge en perfil en Frontend.
 
 ### HU-12: Ciclo de vida: Desactivación con liberación de cupos y Graduación de cohorte
+
 - **Fase:** Fase 1 | **Prioridad:** Alta | **Trazabilidad:** RF-06, RN-05, RN-07
 - **Historia:** Como **Administrador**, quiero desactivar cuentas individuales liberando sus cupos en proyectos y graduar una cohorte al finalizar su ciclo, para mantener la integridad operativa y académica.
 - **Criterios de Aceptación:**
@@ -235,6 +248,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Añadir acciones administrativas de desactivación y cierre de cohorte en Frontend.
 
 ### HU-13: Directorio "Explorar Coders" aislado por cohorte activa
+
 - **Fase:** Fase 1 | **Prioridad:** Alta | **Trazabilidad:** RF-07, RN-06
 - **Historia:** Como **Coder activo**, quiero explorar el directorio de compañeros de mi misma cohorte, para conocer sus perfiles técnicos y conectar para proyectos integradores.
 - **Criterios de Aceptación:**
@@ -250,6 +264,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Épica 2: Feed Segmentado, Interacciones y Moderación con IA (Módulo 2 — Fase 2 — Días 8 a 11)
 
 ### HU-14: Publicaciones segmentadas (General vs. Grupo), comunicados oficiales e imágenes WebP
+
 - **Fase:** Fase 2 | **Prioridad:** Crítica | **Trazabilidad:** RF-08, RN-06, RN-11
 - **Historia:** Como **Coder, Egresado, TL o Admin**, quiero crear y consultar publicaciones en el feed general de mi cohorte o en el feed exclusivo de mi clan/ruta, para compartir conocimiento, dudas y comunicados oficiales.
 - **Criterios de Aceptación:**
@@ -263,6 +278,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir feed en `modules/feed/` con conmutador General/Grupo, composer de posts y subida de imagen S3.
 
 ### HU-15: Edición temporizada de 10 minutos y eliminación de publicaciones
+
 - **Fase:** Fase 2 | **Prioridad:** Media | **Trazabilidad:** RF-09, RN-08
 - **Historia:** Como **Autor de una publicación**, quiero poder editar mi post dentro de los primeros 10 minutos tras publicarlo o eliminarlo si es necesario, para corregir errores sin alterar la trazabilidad histórica.
 - **Criterios de Aceptación:**
@@ -275,6 +291,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Mostrar indicador/opción de edición temporizada en la UI del post.
 
 ### HU-16: Interacciones en publicaciones (Likes, Guardados, Comentarios anidados y Fijado TL)
+
 - **Fase:** Fase 2 | **Prioridad:** Alta | **Trazabilidad:** RF-12
 - **Historia:** Como **Usuario**, quiero dar like, guardar publicaciones en mi colección privada, comentar en hilos anidados y ver avisos fijados por TLs, para interactuar activamente en la comunidad.
 - **Criterios de Aceptación:**
@@ -288,6 +305,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir componentes de hilo de comentarios anidados, reacciones y vista de "Guardados" en Frontend.
 
 ### HU-17: Moderación preventiva síncrona con IA y reportes manuales
+
 - **Fase:** Fase 2 | **Prioridad:** Crítica | **Trazabilidad:** RF-10, RN-09
 - **Historia:** Como **Sistema / Usuario**, quiero que cada publicación sea evaluada por IA al publicarse y pueda ser reportada manualmente, para prevenir contenido ofensivo sin bloquear la operación ante fallos del proveedor de IA.
 - **Criterios de Aceptación:**
@@ -303,16 +321,17 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar `POST /api/v1/posts/:id/report` y modal de reporte en Frontend.
 
 ### HU-18: Cola de moderación humana, aprendizaje few-shot y purga Cron (15 días)
+
 - **Fase:** Fase 2 | **Prioridad:** Alta | **Trazabilidad:** RF-10, RF-11, RN-09
 - **Historia:** Como **Team Leader o Administrador**, quiero revisar publicaciones en cola de moderación, resolver reportes y contar con purga automática a los 15 días preservando auditoría, para mantener la calidad del entorno y mejorar la precisión de la IA.
 - **Criterios de Aceptación:**
   - `GET /api/v1/moderation/queue` lista posts en `UNDER_REVIEW` o `REPORTED` para `TL` y `ADMIN`.
   - `PATCH /api/v1/moderation/posts/:id/resolve` registra `human_verdict` en `post_reports` y transiciona el post a `PUBLISHED` o `REPORTED`/`DELETED`.
-  - Las resoluciones humanas recientes se inyectan como ejemplos contextuales (*few-shot*) en el prompt de `AiModerationService`.
+  - Las resoluciones humanas recientes se inyectan como ejemplos contextuales (_few-shot_) en el prompt de `AiModerationService`.
   - Cron diario (`@nestjs/schedule`) purga físicamente de `posts` los registros `REPORTED` con > 15 días, habiendo guardado el texto íntegro en `post_reports.post_content_snapshot` (`ON DELETE SET NULL`).
 - **Checklist Técnico:**
   - [ ] Crear entidad `PostReport` con `post_content_snapshot` y `ON DELETE SET NULL`.
-  - [ ] Implementar `ModerationController`, buffer *few-shot* y Cron job de purga a 15 días.
+  - [ ] Implementar `ModerationController`, buffer _few-shot_ y Cron job de purga a 15 días.
   - [ ] Construir bandeja de moderación humana en `modules/administration/`.
 
 ---
@@ -320,6 +339,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Épica 3: Proyectos Integradores, Liderazgo Rotativo y Badges (Módulo 3 — Fase 3 — Días 12 a 15)
 
 ### HU-19: Creación y listado de Proyectos (Integradores y Generales) con liderazgo rotativo
+
 - **Fase:** Fase 3 | **Prioridad:** Crítica | **Trazabilidad:** RF-13, RN-02, RN-03
 - **Historia:** Como **Coder o Team Leader**, quiero crear y visualizar proyectos (`INTEGRATIVE` o `GENERAL`) respetando reglas de visibilidad y liderazgo rotativo, para organizar el trabajo colaborativo académico.
 - **Criterios de Aceptación:**
@@ -333,6 +353,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir catálogo y modal de creación de proyectos en `modules/projects/`.
 
 ### HU-20: Postulación, aprobación transaccional de cupos y alerta exclusiva a TL DEV
+
 - **Fase:** Fase 3 | **Prioridad:** Crítica | **Trazabilidad:** RF-14, RN-01, RN-04
 - **Historia:** Como **Coder**, quiero postularme a un Proyecto Integrador y que el líder apruebe mi ingreso garantizando cupo único y notificando al TL DEV cuando el equipo esté completo, para evitar duplicidades y agilizar el inicio del PI.
 - **Criterios de Aceptación:**
@@ -347,6 +368,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir flujo de postulación y gestión de aspirantes en Frontend.
 
 ### HU-21: Entrega técnica de proyecto, auditoría transversal y aprobación final por TL DEV
+
 - **Fase:** Fase 3 | **Prioridad:** Alta | **Trazabilidad:** RF-15
 - **Historia:** Como **Líder de Proyecto / Team Leader**, quiero registrar los enlaces de repositorio GitHub y despliegue en producción para que los TLs auditen el avance y el TL DEV otorgue la aprobación final, para certificar la entrega del proyecto.
 - **Criterios de Aceptación:**
@@ -358,6 +380,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir vista de detalle de proyecto, formulario de entrega y panel de auditoría TL en Frontend.
 
 ### HU-22: Emisión automática de Badges de rol técnico al completar PI
+
 - **Fase:** Fase 3 | **Prioridad:** Alta | **Trazabilidad:** RF-16
 - **Historia:** Como **Coder miembro de un PI**, quiero recibir automáticamente un badge oficial de rol técnico cuando el TL DEV apruebe y cierre el proyecto, para acreditar mis logros en mi perfil, CV y búsquedas de empleabilidad.
 - **Criterios de Aceptación:**
@@ -373,6 +396,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Épica 4: Comunicación en Tiempo Real y Videocolaboración (Módulo 4 — Fase 4 — Días 16 a 19)
 
 ### HU-23: Gateway Socket.IO, chat directo 1 a 1 y chat grupal de proyecto
+
 - **Fase:** Fase 4 | **Prioridad:** Crítica | **Trazabilidad:** RF-17, RN-12, ADR-05
 - **Historia:** Como **Usuario**, quiero chatear en tiempo real 1 a 1 o dentro del canal grupal de mi proyecto con entrega confiable, para coordinar con mi equipo y comunidad.
 - **Criterios de Aceptación:**
@@ -388,6 +412,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar `SocketProvider`, hooks `useChatSocket` y UI optimista de chat en `modules/chat/`.
 
 ### HU-24: Moderación silenciosa y asíncrona de agresión verbal en chats con IA
+
 - **Fase:** Fase 4 | **Prioridad:** Alta | **Trazabilidad:** RF-18, RN-10
 - **Historia:** Como **Team Leader / Administrador**, quiero recibir alertas confidenciales cuando la IA detecte agresión verbal en chats sin censurar la conversación en vivo, para intervenir oportunamente sin afectar la latencia del chat.
 - **Criterios de Aceptación:**
@@ -399,6 +424,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Despachar `NEW_NOTIFICATION` confidencial a supervisores cuando `is_flagged = true`.
 
 ### HU-25: Videollamadas y pizarra colaborativa Excalidraw con Jitsi Meet
+
 - **Fase:** Fase 4 | **Prioridad:** Media | **Trazabilidad:** RF-19
 - **Historia:** Como **Miembro de un Proyecto o Team Leader**, quiero acceder a una sala de videollamada con pantalla compartida y pizarra Excalidraw desde mi proyecto, para realizar reuniones síncronas y diseño técnico.
 - **Criterios de Aceptación:**
@@ -410,6 +436,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar componente `ProjectMeetingRoom` con control perimetral de acceso y prueba temprana de servidor Jitsi.
 
 ### HU-26: Centro de notificaciones internas en tiempo real
+
 - **Fase:** Fase 4 | **Prioridad:** Alta | **Trazabilidad:** RF-20, RN-11
 - **Historia:** Como **Usuario**, quiero recibir notificaciones en tiempo real y consultar mi historial con estado de lectura, para enterarme al instante de postulaciones, comunicados oficiales, alertas de equipo o moderación.
 - **Criterios de Aceptación:**
@@ -425,6 +452,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Épica 5: Buscador de Talento y Empleabilidad Corporativa (Módulo 5 — Fase 4 — Días 16 a 19)
 
 ### HU-27: Motor de búsqueda avanzada de talento para Empleabilidad
+
 - **Fase:** Fase 4 | **Prioridad:** Alta | **Trazabilidad:** RF-21
 - **Historia:** Como **Administrador / Analista de Empleabilidad**, quiero buscar y filtrar talento por múltiples criterios (skills, cohorte, ruta académica y badges), para identificar rápidamente perfiles alineados con vacantes de empresas aliadas.
 - **Criterios de Aceptación:**
@@ -435,6 +463,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Construir interfaz de filtros combinados y resultados en `modules/employability/`.
 
 ### HU-28: Gestión y revocación de Shortlists corporativas con token criptográfico
+
 - **Fase:** Fase 4 | **Prioridad:** Alta | **Trazabilidad:** RF-23, ADR-08
 - **Historia:** Como **Analista de Empleabilidad (Admin)**, quiero crear listas de candidatos (`shortlists`) para una empresa aliada generando un enlace temporal cifrado y poder revocarlo, para compartir talento de forma segura y controlada.
 - **Criterios de Aceptación:**
@@ -446,6 +475,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar `ShortlistsController` y constructor de shortlists en Frontend.
 
 ### HU-29: Portal público corporativo `/showcase/:token`, descarga de CV y selección para entrevista
+
 - **Fase:** Fase 4 | **Prioridad:** Alta | **Trazabilidad:** RF-23, RN-13, RN-14
 - **Historia:** Como **Empresa Aliada / Reclutador Externo**, quiero acceder sin login mediante un enlace temporal a una shortlist bilingüe (ES/EN), descargar los CVs y marcar candidatos para entrevista, para agilizar mi proceso de selección.
 - **Criterios de Aceptación:**
@@ -457,7 +487,8 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Implementar `ShortlistTokenGuard` y `PublicShowcaseController`.
   - [ ] Construir vista `/showcase/:token` con `ShowcaseLayout` e i18n ES/EN en Frontend.
 
-### HU-30 *(Post-MVP / Fase 2)*: Detección preventiva de filtración de pruebas técnicas
+### HU-30 _(Post-MVP / Fase 2)_: Detección preventiva de filtración de pruebas técnicas
+
 - **Fase:** Post-MVP | **Prioridad:** Baja (Fuera de alcance MVP) | **Trazabilidad:** RF-22, Sección 14.1
 - **Historia:** Como **Equipo Académico**, quiero que la IA detecte preventivamente la publicación o envío de soluciones de pruebas técnicas en muros o chats, para proteger la integridad de las evaluaciones.
 - **Nota:** Explícitamente diferida a Fase 2 según la evaluación de factibilidad del cronograma de 3 semanas (Sección 14.1).
@@ -467,6 +498,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Épica 6: Estabilización, QA y Sustentación (Fase 5 — Días 20 a 21)
 
 ### HU-31: Pruebas críticas de autorización, concurrencia e integración
+
 - **Fase:** Fase 5 | **Prioridad:** Crítica | **Trazabilidad:** Sección 13 (Estrategia QA), RN-01, RN-06, RN-08, RN-09, RN-13
 - **Historia:** Como **Equipo de Ingeniería**, quiero ejecutar pruebas automatizadas sobre las reglas críticas de negocio, aislamiento y concurrencia, para certificar la seguridad e integridad antes de producción.
 - **Criterios de Aceptación:**
@@ -479,6 +511,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
   - [ ] Ejecutar pruebas de concurrencia y seguridad de Guards.
 
 ### HU-32: Pruebas E2E, datos demo realistas y preparación de sustentación
+
 - **Fase:** Fase 5 | **Prioridad:** Alta | **Trazabilidad:** Sección 13 y 14.2 (Fase 5)
 - **Historia:** Como **Equipo de Desarrollo**, quiero validar el flujo End-to-End completo en entorno productivo y cargar datos demo realistas, para garantizar una sustentación exitosa.
 - **Criterios de Aceptación:**
@@ -494,6 +527,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 ## Puntos Abiertos a Validar con Stakeholders (Bloqueantes / Informativos)
 
 Estos puntos figuran en la **Sección 15** del Blueprint Técnico v2.3 y deben quedar documentados como bloqueos/decisiones pendientes en las HUs correspondientes:
+
 1. **RN-03 (`HU-19`) — ✅ RESUELTO:** La inhabilitación de liderazgo rotativo aplica para **toda la cohorte** (si un coder ya lideró un PI en la cohorte, no puede liderar otro PI en la misma cohorte).
 2. **RN-05 (`HU-12`) — ✅ RESUELTO:** Si un líder de PI es desactivado, el sistema **reasigna automáticamente** al miembro más antiguo y queda **pendiente de confirmación del TL DEV**; si el TL rechaza la propuesta, el TL debe elegir manualmente otro integrante.
 3. **RN-04 (`HU-20`) — ✅ RESUELTO:** La alerta automática al TL DEV se dispara **cuando el líder del proyecto cierra/finaliza la inscripción del equipo** (dentro del rango `[min_team_size, max_team_size]` permitido por el grupo).

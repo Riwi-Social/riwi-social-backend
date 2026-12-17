@@ -8,7 +8,11 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { AcademicGroup } from '../../academic/entities/academic-group.entity.js';
-import { Role, TlArea, UserStatus } from '../../../shared/enums/domain.enums.js';
+import {
+  Role,
+  TlArea,
+  UserStatus,
+} from '../../../shared/enums/domain.enums.js';
 
 @Entity('users')
 @Index('idx_users_lookup', ['role', 'status', 'academicGroupId'])

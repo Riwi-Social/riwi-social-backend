@@ -325,11 +325,17 @@ export class InitialSchema1734350000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "talent_shortlists";`);
     await queryRunner.query(`DROP INDEX IF EXISTS "idx_user_unread_notifs";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "notifications";`);
-    await queryRunner.query(`DROP INDEX IF EXISTS "idx_messages_chronological";`);
+    await queryRunner.query(
+      `DROP INDEX IF EXISTS "idx_messages_chronological";`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "messages";`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "conversation_participants";`);
+    await queryRunner.query(
+      `DROP TABLE IF EXISTS "conversation_participants";`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "conversations";`);
-    await queryRunner.query(`DROP INDEX IF EXISTS "idx_unique_active_approved_member";`);
+    await queryRunner.query(
+      `DROP INDEX IF EXISTS "idx_unique_active_approved_member";`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "project_members";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "projects";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "post_bookmarks";`);

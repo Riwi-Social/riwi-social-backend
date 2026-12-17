@@ -121,7 +121,8 @@ async function runSeed(): Promise<void> {
     const initialBadges = [
       {
         name: 'Integrative Project Builder',
-        description: 'Completed an integrative project as part of an approved team.',
+        description:
+          'Completed an integrative project as part of an approved team.',
         iconUrl: null,
       },
       {
@@ -131,7 +132,8 @@ async function runSeed(): Promise<void> {
       },
       {
         name: 'Active Contributor',
-        description: 'Consistently contributed across cohort discussions and deliverables.',
+        description:
+          'Consistently contributed across cohort discussions and deliverables.',
         iconUrl: null,
       },
     ];

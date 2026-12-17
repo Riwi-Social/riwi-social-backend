@@ -3,6 +3,7 @@
 Ver también `GEMINI.md`, `contracts/api-and-events.md` y `docs/BUSINESS_RULES.md`.
 
 ## Stack y Convenciones de NestJS (Versión del Proyecto)
+
 - **Documentación oficial actualizada:** `https://docs.nestjs.com/llms.txt` (útil porque esta versión de NestJS es más reciente que el entrenamiento base).
 - **ESM estricto:** Este proyecto y los paquetes de NestJS son **ESM only**:
   - Los imports relativos **deben terminar en `.js`** (ej. `import { UsersService } from './users.service.js';`).
@@ -13,6 +14,7 @@ Ver también `GEMINI.md`, `contracts/api-and-events.md` y `docs/BUSINESS_RULES.m
 - **Punto de entrada:** `src/main.ts` levanta en `PORT` (default `3000`); `src/app.module.ts` es el módulo raíz.
 
 ## Reglas Obligatorias de Riwi Social
+
 1. **TypeORM:** `synchronize: false` siempre. Todo cambio de esquema requiere migración versionada en `src/database/migrations/`.
 2. **Slim Controllers & DTOs:** Validar todo payload con `ValidationPipe` (`class-validator`). Nunca exponer Entities ni campos sensibles (`password_hash`, `messages.is_flagged`).
 3. **Concurrencia y Reglas Críticas (`docs/BUSINESS_RULES.md`):**

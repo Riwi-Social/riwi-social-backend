@@ -14,7 +14,8 @@ function walkFiles(dirPath, predicate = () => true) {
   if (!existsSync(dirPath)) return [];
   const results = [];
   for (const entry of readdirSync(dirPath)) {
-    if (entry === 'node_modules' || entry === 'dist' || entry === '.git') continue;
+    if (entry === 'node_modules' || entry === 'dist' || entry === '.git')
+      continue;
     const fullPath = join(dirPath, entry);
     const stats = statSync(fullPath);
     if (stats.isDirectory()) {
@@ -37,7 +38,9 @@ function stripComments(source) {
 }
 
 function addError(filePath, rule, message) {
-  const rel = filePath ? relative(ROOT_DIR, filePath).replaceAll('\\', '/') : 'repo';
+  const rel = filePath
+    ? relative(ROOT_DIR, filePath).replaceAll('\\', '/')
+    : 'repo';
   errors.push(`[${rule}] ${rel}: ${message}`);
 }
 
@@ -52,7 +55,11 @@ function checkTypeScriptFiles() {
 
     // 1. TypeORM synchronize: true is strictly forbidden
     if (/\bsynchronize\s*:\s*true\b/.test(code)) {
-      addError(filePath, 'TYPEORM-SYNC', 'synchronize: true is forbidden; must remain false.');
+      addError(
+        filePath,
+        'TYPEORM-SYNC',
+        'synchronize: true is forbidden; must remain false.',
+      );
     }
 
     // 2. Strict ESM: forbid CommonJS globals/helpers
@@ -63,8 +70,15 @@ function checkTypeScriptFiles() {
         '__dirname / __filename are not available in ESM; use import.meta.dirname / import.meta.filename.',
       );
     }
-    if (/\bmodule\.exports\b/.test(code) || /(?:^|[^\w.])require\s*\(/.test(code)) {
-      addError(filePath, 'ESM-STRICT', 'CommonJS require()/module.exports is forbidden in ESM.');
+    if (
+      /\bmodule\.exports\b/.test(code) ||
+      /(?:^|[^\w.])require\s*\(/.test(code)
+    ) {
+      addError(
+        filePath,
+        'ESM-STRICT',
+        'CommonJS require()/module.exports is forbidden in ESM.',
+      );
     }
 
     // 3. Vitest only: forbid Jest test APIs
@@ -74,11 +88,16 @@ function checkTypeScriptFiles() {
       ) ||
       /from\s+['"]@jest\//.test(code)
     ) {
-      addError(filePath, 'VITEST-ONLY', 'Use Vitest (vi.fn/vi.mock/vi.spyOn), not Jest APIs.');
+      addError(
+        filePath,
+        'VITEST-ONLY',
+        'Use Vitest (vi.fn/vi.mock/vi.spyOn), not Jest APIs.',
+      );
     }
 
     // 4. Relative imports must end with explicit extension (.js / .json / .mjs / .cjs)
-    const relativeImportRegex = /(?:(?:import|export)\s+[^;'"]*\bfrom\s+|import\s+)['"](\.[^'"]+)['"]/g;
+    const relativeImportRegex =
+      /(?:(?:import|export)\s+[^;'"]*\bfrom\s+|import\s+)['"](\.[^'"]+)['"]/g;
     let match;
     while ((match = relativeImportRegex.exec(code)) !== null) {
       const specifier = match[1];
@@ -92,7 +111,10 @@ function checkTypeScriptFiles() {
     }
 
     // 5. Never expose password_hash or is_flagged in DTOs
-    if (filePath.endsWith('.dto.ts') && /\b(password_hash|is_flagged)\b/.test(code)) {
+    if (
+      filePath.endsWith('.dto.ts') &&
+      /\b(password_hash|is_flagged)\b/.test(code)
+    ) {
       addError(
         filePath,
         'DTO-PII',
@@ -101,8 +123,15 @@ function checkTypeScriptFiles() {
     }
 
     // 6. Hardcoded AWS keys or private keys
-    if (/AKIA[0-9A-Z]{16}/.test(raw) || /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(raw)) {
-      addError(filePath, 'SECRETS', 'Potential hardcoded credential or private key detected.');
+    if (
+      /AKIA[0-9A-Z]{16}/.test(raw) ||
+      /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(raw)
+    ) {
+      addError(
+        filePath,
+        'SECRETS',
+        'Potential hardcoded credential or private key detected.',
+      );
     }
   }
 }
@@ -112,10 +141,18 @@ function checkConfigs() {
   if (existsSync(tsconfigPath)) {
     const tsconfig = JSON.parse(readFileSync(tsconfigPath, 'utf8'));
     if (tsconfig.compilerOptions?.strict !== true) {
-      addError(tsconfigPath, 'TS-STRICT', 'tsconfig.json must set compilerOptions.strict = true.');
+      addError(
+        tsconfigPath,
+        'TS-STRICT',
+        'tsconfig.json must set compilerOptions.strict = true.',
+      );
     }
     if (tsconfig.compilerOptions?.module?.toLowerCase() !== 'nodenext') {
-      addError(tsconfigPath, 'ESM-CONFIG', 'tsconfig.json must use module = "nodenext".');
+      addError(
+        tsconfigPath,
+        'ESM-CONFIG',
+        'tsconfig.json must use module = "nodenext".',
+      );
     }
   }
 
@@ -134,7 +171,9 @@ function checkConfigs() {
   const composePath = join(ROOT_DIR, 'docker-compose.yml');
   if (existsSync(composePath)) {
     const compose = readFileSync(composePath, 'utf8');
-    if (/AWS_SECRET_ACCESS_KEY\s*[:=]\s*['"]?[A-Za-z0-9/+=]{20,}/.test(compose)) {
+    if (
+      /AWS_SECRET_ACCESS_KEY\s*[:=]\s*['"]?[A-Za-z0-9/+=]{20,}/.test(compose)
+    ) {
       addError(
         composePath,
         'IAM-INSTANCE-PROFILE',
@@ -146,7 +185,10 @@ function checkConfigs() {
 
 function checkTrackedEnvFiles() {
   try {
-    const tracked = execSync('git ls-files', { cwd: ROOT_DIR, encoding: 'utf8' })
+    const tracked = execSync('git ls-files', {
+      cwd: ROOT_DIR,
+      encoding: 'utf8',
+    })
       .split(/\r?\n/)
       .filter(Boolean);
     for (const file of tracked) {
@@ -155,7 +197,11 @@ function checkTrackedEnvFiles() {
         !file.endsWith('.env.example') &&
         !file.endsWith('.env.template')
       ) {
-        addError(join(ROOT_DIR, file), 'ENV-TRACKED', 'Environment file must not be tracked in git.');
+        addError(
+          join(ROOT_DIR, file),
+          'ENV-TRACKED',
+          'Environment file must not be tracked in git.',
+        );
       }
     }
   } catch {
