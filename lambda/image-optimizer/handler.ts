@@ -17,17 +17,18 @@ export interface S3EventLite {
   Records: S3EventRecordLite[];
 }
 
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION ?? 'us-east-1',
-});
+export interface ImageOptimizerLambdaOptions {
+  s3Client?: S3Client;
+  webpQuality?: number;
+}
 
-function buildOptimizedKey(rawKey: string): string {
+const DEFAULT_WEBP_QUALITY = 80;
+
+export function buildOptimizedKey(rawKey: string): string {
   const decodedKey = decodeURIComponent(rawKey.replace(/\+/g, ' '));
-  const withoutRawPrefix = decodedKey.replace(
-    /^uploads\/raw\//,
-    'uploads/optimized/',
-  );
+  const withoutRawPrefix = decodedKey.replace(/^uploads\/raw\//, 'uploads/optimized/');
   const currentExt = extname(withoutRawPrefix);
+
   return currentExt
     ? `${withoutRawPrefix.slice(0, -currentExt.length)}.webp`
     : `${withoutRawPrefix}.webp`;
@@ -37,9 +38,11 @@ async function streamToBuffer(body: unknown): Promise<Buffer> {
   if (!body) {
     throw new Error('Empty S3 object body');
   }
+
   if (Buffer.isBuffer(body)) {
     return body;
   }
+
   if (
     typeof body === 'object' &&
     'transformToByteArray' in body &&
@@ -51,11 +54,39 @@ async function streamToBuffer(body: unknown): Promise<Buffer> {
     ).transformToByteArray();
     return Buffer.from(bytes);
   }
+
   throw new Error('Unsupported S3 object body stream');
 }
 
-export async function handler(event: S3EventLite): Promise<void> {
-  const quality = Number(process.env.WEBP_QUALITY ?? 80);
+function resolveS3Client(override?: S3Client): S3Client {
+  if (override) {
+    return override;
+  }
+
+  return new S3Client({
+    region: process.env.AWS_REGION ?? 'us-east-1',
+  });
+}
+
+function resolveWebpQuality(override?: number): number {
+  if (typeof override === 'number' && Number.isFinite(override) && override > 0) {
+    return override;
+  }
+
+  const envQuality = Number(process.env.WEBP_QUALITY);
+  if (Number.isFinite(envQuality) && envQuality > 0) {
+    return envQuality;
+  }
+
+  return DEFAULT_WEBP_QUALITY;
+}
+
+export async function handler(
+  event: S3EventLite,
+  options?: ImageOptimizerLambdaOptions,
+): Promise<void> {
+  const s3Client = resolveS3Client(options?.s3Client);
+  const quality = resolveWebpQuality(options?.webpQuality);
 
   for (const record of event.Records ?? []) {
     const bucket = record.s3.bucket.name;
@@ -75,7 +106,7 @@ export async function handler(event: S3EventLite): Promise<void> {
     const sourceBuffer = await streamToBuffer(getResponse.Body);
     const optimizedBuffer = await sharp(sourceBuffer)
       .rotate()
-      .webp({ quality: Number.isFinite(quality) ? quality : 80 })
+      .webp({ quality })
       .toBuffer();
 
     const optimizedKey = buildOptimizedKey(rawKey);
