@@ -126,14 +126,32 @@ jobs:
         if: hashFiles('Dockerfile') != ''
         run: docker build -t riwi-social-backend:ci .
 
+  deployment_files:
+    name: Check deployment files
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Dockerfile and Compose file
+        id: check
+        run: |
+          if [[ -f Dockerfile && -f docker-compose.yml ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
     name: Deploy Docker Compose to AWS EC2
-    needs: [quality, tests, security, build]
+    needs: [quality, tests, security, build, deployment_files]
     if: >-
       github.ref == 'refs/heads/main' &&
       github.event_name == 'push' &&
-      hashFiles('Dockerfile') != '' &&
-      hashFiles('docker-compose.yml') != ''
+      needs.deployment_files.outputs.enabled == 'true'
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 15
