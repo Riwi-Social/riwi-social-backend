@@ -31,6 +31,16 @@ export class CreateUserDto {
   @IsEnum(Role)
   role!: Role;
 
+  @ApiProperty({
+    description: 'Número de documento de identidad',
+    example: '1045678901',
+  })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(8)
+  @MaxLength(10)
+  documentNumber!: string;
+
   @ApiPropertyOptional({ enum: TlArea, nullable: true, example: TlArea.DEV })
   @IsOptional()
   @Transform(({ value }) =>

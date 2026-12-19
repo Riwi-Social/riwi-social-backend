@@ -6,7 +6,13 @@ import {
 } from '../../../shared/enums/domain.enums.js';
 
 export type BulkUploadErrorField =
-  'fullName' | 'email' | 'role' | 'tlArea' | 'academicGroupId' | 'csv';
+  | 'fullName'
+  | 'email'
+  | 'role'
+  | 'documentNumber'
+  | 'tlArea'
+  | 'academicGroupId'
+  | 'csv';
 
 export class BulkUploadRowErrorDto {
   @ApiProperty({ example: 3, description: '1-based CSV row number' })
