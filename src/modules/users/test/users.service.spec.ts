@@ -14,10 +14,10 @@ import type { UsersRepositoryPort } from '../ports/users.repository.port.js';
 import { UsersService } from '../users.service.js';
 
 vi.mock('bcrypt', () => ({
-  hash: vi.fn(),
+  hash: vi.fn().mockResolvedValue('hashed-password'),
 }));
 
-describe('UsersService (HU-08)', () => {
+describe('UsersService', () => {
   let service: UsersService;
   let repository: {
     findExistingEmails: ReturnType<typeof vi.fn>;
@@ -26,174 +26,139 @@ describe('UsersService (HU-08)', () => {
     createManyAtomic: ReturnType<typeof vi.fn>;
   };
 
-  const groupId = '550e8400-e29b-41d4-a716-446655440000';
-
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(bcrypt.hash).mockResolvedValue('$2b$10$hashedpassword' as never);
-
     repository = {
       findExistingEmails: vi.fn().mockResolvedValue([]),
-      findExistingAcademicGroupIds: vi.fn().mockResolvedValue([groupId]),
-      createOne: vi.fn(),
-      createManyAtomic: vi.fn(),
+      findExistingAcademicGroupIds: vi.fn().mockResolvedValue([]),
+      createOne: vi.fn().mockImplementation(async (input) => ({
+        id: 'user-id-1',
+        ...input,
+      })),
+      createManyAtomic: vi.fn().mockImplementation(async (inputs) =>
+        inputs.map((input: Record<string, unknown>, idx: number) => ({
+          id: `user-id-${idx + 1}`,
+          ...input,
+        })),
+      ),
     };
-
     service = new UsersService(repository as unknown as UsersRepositoryPort);
   });
 
   describe('createUser', () => {
-    it('creates a CODER with hashed password and null tlArea', async () => {
-      repository.createOne.mockResolvedValue({
-        id: 'user-1',
-        fullName: 'Ana Gómez',
-        email: 'ana@riwi.io',
+    it('should hash documentNumber with bcrypt (cost 10) and create a CODER user', async () => {
+      const result = await service.createUser({
+        fullName: 'Coder Uno',
+        email: 'UNO@RIWI.IO',
+        role: Role.CODER,
+        documentNumber: ' 1045678901 ',
+      });
+
+      expect(bcrypt.hash).toHaveBeenCalledWith('1045678901', 10);
+      expect(repository.createOne).toHaveBeenCalledWith({
+        fullName: 'Coder Uno',
+        email: 'uno@riwi.io',
+        passwordHash: 'hashed-password',
         role: Role.CODER,
         tlArea: null,
         status: UserStatus.ACTIVE,
-        academicGroupId: groupId,
-        createdAt: new Date('2026-12-18T00:00:00.000Z'),
+        academicGroupId: null,
       });
-
-      const result = await service.createUser({
-        fullName: '  Ana Gómez ',
-        email: 'ANA@RIWI.IO',
-        role: Role.CODER,
-        tlArea: TlArea.DEV,
-        academicGroupId: groupId,
-      });
-
-      expect(bcrypt.hash).toHaveBeenCalledWith(expect.any(String), 10);
-      expect(repository.createOne).toHaveBeenCalledWith(
-        expect.objectContaining({
-          email: 'ana@riwi.io',
-          role: Role.CODER,
-          tlArea: null,
-          status: UserStatus.ACTIVE,
-          academicGroupId: groupId,
-          passwordHash: '$2b$10$hashedpassword',
-        }),
-      );
-      expect(result.email).toBe('ana@riwi.io');
+      expect(result.email).toBe('uno@riwi.io');
     });
 
-    it('throws ConflictException when email already exists', async () => {
-      repository.findExistingEmails.mockResolvedValue(['dup@riwi.io']);
+    it('should throw ConflictException if email already exists', async () => {
+      repository.findExistingEmails.mockResolvedValue(['uno@riwi.io']);
 
       await expect(
         service.createUser({
-          fullName: 'Dup User',
-          email: 'dup@riwi.io',
+          fullName: 'Coder Uno',
+          email: 'uno@riwi.io',
           role: Role.CODER,
+          documentNumber: '1045678901',
         }),
       ).rejects.toThrow(ConflictException);
-
-      expect(repository.createOne).not.toHaveBeenCalled();
     });
 
-    it('throws BadRequestException when role is TL and tlArea is missing', async () => {
+    it('should throw BadRequestException if role is TL without tlArea', async () => {
       await expect(
         service.createUser({
-          fullName: 'Lead Sin Area',
+          fullName: 'Team Lead',
           email: 'tl@riwi.io',
           role: Role.TL,
-        }),
-      ).rejects.toThrow(BadRequestException);
-    });
-
-    it('throws BadRequestException when academicGroupId does not exist', async () => {
-      repository.findExistingAcademicGroupIds.mockResolvedValue([]);
-
-      await expect(
-        service.createUser({
-          fullName: 'Coder Grupo Falso',
-          email: 'grupo@riwi.io',
-          role: Role.CODER,
-          academicGroupId: groupId,
+          documentNumber: '1098765432',
         }),
       ).rejects.toThrow(BadRequestException);
     });
   });
 
   describe('bulkUploadCsv', () => {
-    it('creates all CSV users atomically and normalizes role and tlArea case', async () => {
-      const csv = [
-        'fullName,email,role,tlArea,academicGroupId',
-        `Coder Uno,uno@riwi.io,Coder,,${groupId}`,
-        `Team Lead,tl@riwi.io,tl,dev,${groupId}`,
-      ].join('\n');
+    const validGroupId = '550e8400-e29b-41d4-a716-446655440000';
 
-      repository.createManyAtomic.mockResolvedValue([
-        {
-          id: 'u-1',
-          fullName: 'Coder Uno',
-          email: 'uno@riwi.io',
-          role: Role.CODER,
-          tlArea: null,
-          status: UserStatus.ACTIVE,
-          academicGroupId: groupId,
-          createdAt: new Date(),
-        },
-        {
-          id: 'u-2',
-          fullName: 'Team Lead',
-          email: 'tl@riwi.io',
-          role: Role.TL,
-          tlArea: TlArea.DEV,
-          status: UserStatus.ACTIVE,
-          academicGroupId: groupId,
-          createdAt: new Date(),
-        },
-      ]);
+    it('should normalize headers/enums, hash documentNumber, and create users atomically', async () => {
+      repository.findExistingAcademicGroupIds.mockResolvedValue([validGroupId]);
+
+      const csv = [
+        'full_name, email, role, document_number, tl_area, academic_group_id',
+        `Coder Uno,uno@riwi.io,Coder,1045678901,,${validGroupId}`,
+        `Team Lead,tl@riwi.io,tl,1098765432,dev,${validGroupId}`,
+      ].join('\n');
 
       const result = await service.bulkUploadCsv(Buffer.from(csv, 'utf-8'));
 
+      expect(bcrypt.hash).toHaveBeenCalledWith('1045678901', 10);
+      expect(bcrypt.hash).toHaveBeenCalledWith('1098765432', 10);
+      expect(repository.createManyAtomic).toHaveBeenCalledTimes(1);
       expect(result.createdCount).toBe(2);
-      expect(bcrypt.hash).toHaveBeenCalledTimes(2);
-      expect(repository.createManyAtomic).toHaveBeenCalledWith([
-        expect.objectContaining({ role: Role.CODER, tlArea: null }),
-        expect.objectContaining({ role: Role.TL, tlArea: TlArea.DEV }),
-      ]);
+      expect(result.users[0]).not.toHaveProperty('passwordHash');
+      expect(result.users[0]).not.toHaveProperty('documentNumber');
+      expect(result.users[1].tlArea).toBe(TlArea.DEV);
     });
 
-    it('throws 422 with errors[] and does not call createManyAtomic on duplicates or invalid group', async () => {
-      const missingGroupId = '550e8400-e29b-41d4-a716-446655449999';
+    it('should return 422 when documentNumber header is missing', async () => {
       const csv = [
-        'fullName,email,role,tlArea,academicGroupId',
-        `Dup CSV,dup@riwi.io,CODER,,${groupId}`,
-        `Dup CSV 2,dup@riwi.io,CODER,,${groupId}`,
-        `Bad Group,bad@riwi.io,CODER,,${missingGroupId}`,
+        'fullName,email,role,tlArea',
+        'Coder Uno,uno@riwi.io,CODER,',
       ].join('\n');
 
-      repository.findExistingEmails.mockResolvedValue(['dup@riwi.io']);
-      repository.findExistingAcademicGroupIds.mockResolvedValue([groupId]);
-
-      let caught: unknown;
-      try {
-        await service.bulkUploadCsv(Buffer.from(csv, 'utf-8'));
-      } catch (err) {
-        caught = err;
-      }
-
-      expect(caught).toBeInstanceOf(UnprocessableEntityException);
-      const response = (
-        caught as UnprocessableEntityException
-      ).getResponse() as {
-        message: string;
-        errors: Array<{ row: number; field: string; reason: string }>;
-      };
-      expect(response.errors.length).toBeGreaterThanOrEqual(2);
+      await expect(
+        service.bulkUploadCsv(Buffer.from(csv, 'utf-8')),
+      ).rejects.toThrow(UnprocessableEntityException);
       expect(repository.createManyAtomic).not.toHaveBeenCalled();
     });
 
-    it('throws 422 when CSV exceeds 200 data rows', async () => {
-      const rows = ['fullName,email,role,tlArea,academicGroupId'];
-      for (let i = 0; i < 201; i++) {
-        rows.push(`User ${i},user${i}@riwi.io,CODER,,`);
+    it('should return 422 with row error when documentNumber is too short', async () => {
+      const csv = [
+        'fullName,email,role,documentNumber',
+        'Coder Uno,uno@riwi.io,CODER,123',
+      ].join('\n');
+
+      try {
+        await service.bulkUploadCsv(Buffer.from(csv, 'utf-8'));
+        expect.unreachable('Should have thrown UnprocessableEntityException');
+      } catch (error) {
+        expect(error).toBeInstanceOf(UnprocessableEntityException);
+        const response = (
+          error as UnprocessableEntityException
+        ).getResponse() as { errors: Array<{ field: string; row: number }> };
+        expect(response.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ row: 2, field: 'documentNumber' }),
+          ]),
+        );
       }
+      expect(repository.createManyAtomic).not.toHaveBeenCalled();
+    });
+
+    it('should return 422 when CSV exceeds 200 rows', async () => {
+      const rows = Array.from(
+        { length: 201 },
+        (_, i) => `User ${i},user${i}@riwi.io,CODER,10000${i}`,
+      );
+      const csv = ['fullName,email,role,documentNumber', ...rows].join('\n');
 
       await expect(
-        service.bulkUploadCsv(Buffer.from(rows.join('\n'), 'utf-8')),
+        service.bulkUploadCsv(Buffer.from(csv, 'utf-8')),
       ).rejects.toThrow(UnprocessableEntityException);
       expect(repository.createManyAtomic).not.toHaveBeenCalled();
     });

@@ -6,7 +6,6 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'node:crypto';
 import { Role, TlArea, UserStatus } from '../../shared/enums/domain.enums.js';
 import type {
   BulkUploadRowErrorDto,
@@ -26,13 +25,19 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const REQUIRED_CSV_HEADERS = ['fullName', 'email', 'role'] as const;
+const REQUIRED_CSV_HEADERS = [
+  'fullName',
+  'email',
+  'role',
+  'documentNumber',
+] as const;
 
 interface ParsedCsvRow {
   rowNumber: number;
   fullName: string;
   email: string;
   role: string;
+  documentNumber: string;
   tlArea: string;
   academicGroupId: string;
 }
@@ -72,7 +77,10 @@ export class UsersService {
       }
     }
 
-    const passwordHash = await this.generatePasswordHash();
+    const passwordHash = await bcrypt.hash(
+      dto.documentNumber.trim(),
+      BCRYPT_SALT_ROUNDS,
+    );
 
     return this.usersRepository.createOne({
       fullName: dto.fullName.trim(),
@@ -110,8 +118,9 @@ export class UsersService {
     }
 
     const headers = this.splitCsvLine(lines[0]);
+    const normalizedHeaders = headers.map((h) => this.normalizeHeader(h));
     const missingHeaders = REQUIRED_CSV_HEADERS.filter(
-      (required) => !headers.includes(required),
+      (required) => !normalizedHeaders.includes(this.normalizeHeader(required)),
     );
     if (missingHeaders.length > 0) {
       throw new UnprocessableEntityException({
@@ -153,6 +162,7 @@ export class UsersService {
       fullName: string;
       email: string;
       role: Role;
+      documentNumber: string;
       tlArea: TlArea | null;
       academicGroupId: string | null;
     }> = [];
@@ -197,6 +207,7 @@ export class UsersService {
         candidateEmails.push(normalizedEmail);
       }
 
+      // role (normalizado a mayúsculas)
       const normalizedRole = row.role.trim().toUpperCase();
       let role: Role | null = null;
       if (!roleValues.includes(normalizedRole)) {
@@ -211,6 +222,18 @@ export class UsersService {
         role = normalizedRole as Role;
       }
 
+      // documentNumber (se usa como contraseña provisional)
+      if (row.documentNumber.length < 8 || row.documentNumber.length > 10) {
+        errors.push({
+          row: row.rowNumber,
+          field: 'documentNumber',
+          value: row.documentNumber,
+          reason: 'documentNumber must be between 8 and 10 characters.',
+        });
+        rowHasError = true;
+      }
+
+      // tlArea (normalizado a mayúsculas si viene informado)
       let resolvedTlArea: TlArea | null = null;
       const normalizedTlArea = row.tlArea.trim().toUpperCase();
       if (role === Role.TL) {
@@ -249,6 +272,7 @@ export class UsersService {
           fullName: row.fullName,
           email: normalizedEmail,
           role,
+          documentNumber: row.documentNumber,
           tlArea: resolvedTlArea,
           academicGroupId,
         });
@@ -293,12 +317,14 @@ export class UsersService {
       });
     }
 
-    // Generación paralela de password_hash con bcrypt
     const persistenceInputs: CreateUserPersistenceInput[] = await Promise.all(
       validDrafts.map(async (draft) => ({
         fullName: draft.fullName,
         email: draft.email,
-        passwordHash: await this.generatePasswordHash(),
+        passwordHash: await bcrypt.hash(
+          draft.documentNumber,
+          BCRYPT_SALT_ROUNDS,
+        ),
         role: draft.role,
         tlArea: draft.tlArea,
         status: UserStatus.ACTIVE,
@@ -327,26 +353,31 @@ export class UsersService {
     return role === Role.TL ? tlArea : null;
   }
 
-  private async generatePasswordHash(): Promise<string> {
-    const temporaryPassword = randomBytes(12).toString('base64url');
-    return bcrypt.hash(temporaryPassword, BCRYPT_SALT_ROUNDS);
+  private normalizeHeader(header: string): string {
+    return header.trim().toLowerCase().replaceAll('_', '').replaceAll(' ', '');
   }
 
   private parseRows(headers: string[], dataLines: string[]): ParsedCsvRow[] {
-    const indexOf = (name: string) => headers.indexOf(name);
+    const normalizedHeaders = headers.map((h) => this.normalizeHeader(h));
+    const indexOf = (name: string) =>
+      normalizedHeaders.indexOf(this.normalizeHeader(name));
+
     const fullNameIdx = indexOf('fullName');
     const emailIdx = indexOf('email');
     const roleIdx = indexOf('role');
+    const documentNumberIdx = indexOf('documentNumber');
     const tlAreaIdx = indexOf('tlArea');
     const groupIdx = indexOf('academicGroupId');
 
     return dataLines.map((line, idx) => {
       const cols = this.splitCsvLine(line);
       return {
-        rowNumber: idx + 2, // +1 por índice 0 y +1 por cabecera
-        fullName: (cols[fullNameIdx] ?? '').trim(),
-        email: (cols[emailIdx] ?? '').trim(),
-        role: (cols[roleIdx] ?? '').trim(),
+        rowNumber: idx + 2,
+        fullName: fullNameIdx >= 0 ? (cols[fullNameIdx] ?? '').trim() : '',
+        email: emailIdx >= 0 ? (cols[emailIdx] ?? '').trim() : '',
+        role: roleIdx >= 0 ? (cols[roleIdx] ?? '').trim() : '',
+        documentNumber:
+          documentNumberIdx >= 0 ? (cols[documentNumberIdx] ?? '').trim() : '',
         tlArea: tlAreaIdx >= 0 ? (cols[tlAreaIdx] ?? '').trim() : '',
         academicGroupId: groupIdx >= 0 ? (cols[groupIdx] ?? '').trim() : '',
       };

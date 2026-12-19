@@ -29,6 +29,12 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { UsersService } from './users.service.js';
 
 const MAX_CSV_BYTES = 2 * 1024 * 1024; // 2 MB
+const ALLOWED_CSV_MIMES = new Set([
+  'text/csv',
+  'application/csv',
+  'text/plain',
+  'application/vnd.ms-excel',
+]);
 
 @ApiTags('Users')
 @ApiBearerAuth()
@@ -52,6 +58,19 @@ export class UsersController {
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: MAX_CSV_BYTES },
+      fileFilter: (_req, file, cb) => {
+        const isCsvName = file.originalname.toLowerCase().endsWith('.csv');
+        const isCsvMime = ALLOWED_CSV_MIMES.has(file.mimetype.toLowerCase());
+
+        if (!isCsvName && !isCsvMime) {
+          return cb(
+            new BadRequestException('Uploaded file must be a valid .csv file.'),
+            false,
+          );
+        }
+
+        cb(null, true);
+      },
     }),
   )
   @ApiOperation({
@@ -67,7 +86,7 @@ export class UsersController {
           type: 'string',
           format: 'binary',
           description:
-            'CSV file with headers: fullName,email,role,tlArea,academicGroupId',
+            'CSV file with headers: fullName,email,role,documentNumber,tlArea,academicGroupId',
         },
       },
     },
@@ -84,15 +103,6 @@ export class UsersController {
   bulkUpload(@UploadedFile() file?: Express.Multer.File) {
     if (!file || !file.buffer) {
       throw new BadRequestException('CSV file is required under field "file".');
-    }
-
-    const isCsv =
-      file.originalname.toLowerCase().endsWith('.csv') ||
-      file.mimetype === 'text/csv' ||
-      file.mimetype === 'application/vnd.ms-excel';
-
-    if (!isCsv) {
-      throw new BadRequestException('Uploaded file must be a valid .csv file.');
     }
 
     return this.usersService.bulkUploadCsv(file.buffer);
