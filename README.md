@@ -19,7 +19,7 @@ Backend oficial de **Riwi Social**, desarrollado bajo una arquitectura de **Mono
 1. **Clonar el repositorio y ubicarse en la rama `develop`:**
 
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone https://github.com/Riwi-Social/riwi-social-backend.git
    cd riwi-social-backend
    git checkout develop
    npm install
