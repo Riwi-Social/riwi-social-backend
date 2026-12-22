@@ -1,134 +1,182 @@
-# Riwi Social — Backend (`riwi-social-backend`)
+# Riwi Social Backend
 
-Backend oficial de **Riwi Social**, desarrollado bajo una arquitectura de **Monolito Modular** con NestJS, TypeScript en modo estricto y PostgreSQL. Centraliza la lógica de negocio, seguridad, tiempo real y persistencia para conectar a coders, egresados, Team Leaders (TLs) y el equipo de empleabilidad de Riwi.
+Backend de Riwi Social construido con NestJS, TypeScript, PostgreSQL y TypeORM.
+El proyecto usa un monolito modular con adaptación hexagonal pragmática:
+controllers delgados, servicios de aplicación, puertos y adaptadores de
+persistencia/integraciones.
 
----
+## Tecnologías implementadas
 
-## Stack Tecnológico
+- NestJS 12 y TypeScript estricto.
+- Node.js ESM (`"type": "module"`); imports relativos con extensión `.js`.
+- PostgreSQL y TypeORM; `synchronize: false`.
+- Migraciones versionadas con TypeORM CLI.
+- JWT con Passport, bcrypt y guards de autenticación/roles.
+- `class-validator`, `class-transformer` y Swagger/OpenAPI.
+- Vitest para unit tests y pruebas E2E.
+- PDFKit para generación de CV.
+- AWS SDK S3 para URLs presignadas.
+- Sharp como optimización local de imágenes.
 
-- **Framework:** NestJS + TypeScript (`strict: true`, módulo nativo **Node ESM** `"type": "module"`)
-- **Base de Datos y ORM:** PostgreSQL 16 + TypeORM (`synchronize: false`)
-- **Infraestructura Local:** Docker & Docker Compose
-- **Seguridad y Validación:** `bcrypt`, `class-validator`, `class-transformer`
-- **Documentación API:** Swagger / OpenAPI (`/api/docs`)
+## Requisitos
 
----
+- Node.js compatible con las dependencias del proyecto.
+- npm.
+- PostgreSQL accesible por variables de entorno.
+- Opcional: credenciales AWS S3 para el flujo de almacenamiento.
 
-## Puesta en Marcha (Onboarding)
+## Configuración
 
-1. **Clonar el repositorio y ubicarse en la rama `develop`:**
+Copiar la configuración de ejemplo:
 
-   ```bash
-   git clone https://github.com/Riwi-Social/riwi-social-backend.git
-   cd riwi-social-backend
-   git checkout develop
-   npm install
-   ```
+```bash
+cp .env.example .env
+```
 
-2. **Configurar variables de entorno:**
-   Copia el archivo de ejemplo y ajusta tus credenciales locales:
+Variables principales:
 
-   ```bash
-   cp .env.example .env
-   ```
+```dotenv
+PORT=3000
+CORS_ORIGIN=http://localhost:5173
 
-3. **Levantar la base de datos PostgreSQL en Docker:**
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=riwi_user
+DB_PASSWORD=riwi_password
+DB_NAME=riwi_social
+DB_SSL=false
+DB_LOGGING=false
 
-   ```bash
-   docker compose up -d
-   ```
+JWT_SECRET=change-me
+JWT_EXPIRES_IN=1d
+```
 
-4. **Ejecutar migraciones y poblar datos iniciales (_Seeds_):**
+El proyecto puede apuntar a PostgreSQL local o Supabase mediante `DB_*`. Para
+Supabase suele ser necesario configurar `DB_SSL=true`.
 
-   ```bash
-   npm run migration:run
-   npm run seed
-   ```
+## Levantar el backend
 
-5. **Iniciar el servidor en modo desarrollo:**
-   ```bash
-   npm run start:dev
-   ```
+```bash
+npm install
+npm run migration:run
+npm run seed
+npm run start:dev
+```
 
----
+No hay un `docker-compose.yml` incluido en el estado actual del repositorio,
+por lo que PostgreSQL debe levantarse por Docker localmente, un servicio externo
+o estar conectado mediante las variables de entorno.
 
-## Arquitectura y Estructura de Carpetas (`src/`)
+URL local por defecto:
 
-El proyecto sigue una arquitectura de **Monolito Modular** orientada por dominios de negocio:
+- API: `http://localhost:3000/api/v1`
+- Swagger: `http://localhost:3000/api/docs`
+
+## Comandos
+
+| Comando                                  | Uso                                          |
+| ---------------------------------------- | -------------------------------------------- |
+| `npm run start:dev`                      | Servidor de desarrollo con watch.            |
+| `npm run start:prod`                     | Servidor compilado.                          |
+| `npm run build`                          | Compila NestJS.                              |
+| `npm run typecheck`                      | Ejecuta TypeScript sin emitir archivos.      |
+| `npm run lint`                           | Ejecuta oxlint sobre `src/` y `test/`.       |
+| `npm run format:check`                   | Comprueba Prettier.                          |
+| `npm test`                               | Ejecuta unit tests con Vitest.               |
+| `npm run test:e2e`                       | Ejecuta tests E2E con Vitest.                |
+| `npm run check:rules`                    | Verifica reglas específicas del repositorio. |
+| `npm run migration:run`                  | Aplica migraciones pendientes.               |
+| `npm run migration:revert`               | Revierte la última migración.                |
+| `npm run migration:generate -- <Nombre>` | Genera una migración.                        |
+| `npm run seed`                           | Ejecuta seeds.                               |
+
+## Endpoints implementados
+
+Todos los endpoints usan el prefijo global `/api/v1`, salvo Swagger.
+
+### Auth
+
+| Método | Ruta                    | Acceso  |
+| ------ | ----------------------- | ------- |
+| `POST` | `/auth/login`           | Público |
+| `GET`  | `/auth/me`              | JWT     |
+| `POST` | `/auth/change-password` | JWT     |
+
+### Users
+
+| Método  | Ruta                        | Acceso                                                           |
+| ------- | --------------------------- | ---------------------------------------------------------------- |
+| `POST`  | `/users`                    | `ADMIN`                                                          |
+| `POST`  | `/users/bulk-upload`        | `ADMIN`                                                          |
+| `PATCH` | `/users/:id/status`         | `ADMIN`                                                          |
+| `GET`   | `/users/:id/cv?lang=es\|en` | Propietario, TL, ADMIN o shortlist vigente según `CvAccessGuard` |
+
+### Cohorts
+
+| Método | Ruta                    | Acceso  |
+| ------ | ----------------------- | ------- |
+| `POST` | `/cohorts/:id/graduate` | `ADMIN` |
+
+### Projects
+
+| Método  | Ruta                                | Acceso                     |
+| ------- | ----------------------------------- | -------------------------- |
+| `PATCH` | `/projects/:id/leader-confirmation` | TL `DEV` asignado al grupo |
+
+## Alcance pendiente o no expuesto por API
+
+Los contratos pueden describir historias adicionales que todavía no tienen
+controladores implementados en este estado del repositorio:
+
+- Crear, listar y editar cohortes.
+- Crear grupos académicos y asignar TL por área.
+- Crear/listar/gestionar proyectos y membresías por API.
+- Directorio de exploración de coders.
+- Feed, moderación, comunicación y notificaciones mediante módulos completos.
+- Empleabilidad, shortlists y showcase completos.
+- Storage presignado: el módulo existe, pero no está registrado en `AppModule`
+  en el estado actual y por tanto no se considera disponible desde la API.
+
+Las carpetas [src/modules](./src/modules) pueden contener entidades, módulos
+parcialmente implementados o marcadores; no deben interpretarse como endpoints
+disponibles hasta que exista un controller registrado.
+
+## Arquitectura
 
 ```text
 src/
-├── config/                  # Configuración tipada de variables de entorno (database.config.ts)
-├── database/                # Capa de persistencia explícita
-│   ├── data-source.ts       # Instancia DataSource para CLI de TypeORM (synchronize: false)
-│   ├── migrations/          # Migraciones SQL versionadas en TypeScript
-│   └── seeds/               # Scripts idempotentes de población inicial (run-seed.ts)
-├── modules/                 # Dominios funcionales aislados
-│   ├── academic/            # Cohortes, grupos académicos (clanes/rutas) y asignación de TLs
-│   ├── users/               # Usuarios, roles, perfiles bilingües y permisos
-│   ├── feed/                # Muro general y por grupo, comentarios, likes y reportes
-│   ├── projects/            # Proyectos integradores/generales y gestión de integrantes
-│   ├── communication/       # Chat 1:1 y grupal (Socket.IO) y notificaciones
-│   └── employability/       # Shortlists de talento y tokens públicos de visualización
-├── shared/                  # Recursos transversales
-│   └── enums/               # Enums oficiales del dominio alineados con los contratos
-└── main.ts                  # Bootstrap, ValidationPipe global, CORS y Swagger
+├── app.module.ts
+├── main.ts
+├── common/       # Decorators, guards, filtros e interceptores
+├── config/
+├── database/
+│   ├── migrations/
+│   ├── seeds/
+│   └── data-source.ts
+├── integrations/ # Storage, PDF y otros adaptadores externos
+├── modules/
+│   ├── academic/
+│   ├── auth/
+│   ├── users/
+│   ├── projects/
+│   ├── feed/
+│   └── communication/
+└── shared/
 ```
 
----
+Las reglas TypeORM obligatorias son `synchronize: false` y cambios de esquema
+mediante migraciones. Los controllers deben permanecer delgados y no exponer
+Entities directamente.
 
-## Comandos Útiles
+## Migraciones
 
-| Comando                    | Descripción                                                                                 |
-| :------------------------- | :------------------------------------------------------------------------------------------ |
-| `npm run start:dev`        | Inicia el servidor NestJS en modo observación (_watch_).                                    |
-| `npm run migration:run`    | Aplica las migraciones pendientes en PostgreSQL.                                            |
-| `npm run migration:revert` | Revierte la última migración ejecutada.                                                     |
-| `npm run seed`             | Ejecuta el script idempotente de semillas (`ADMIN`, cohortes, grupos, `skills` y `badges`). |
-| `npm run build`            | Compila el proyecto TypeScript a JavaScript en `dist/`.                                     |
+Ejemplo:
 
----
+```bash
+npm run migration:run
+npm run typeorm -- migration:show
+```
 
-## Flujo de Trabajo Git y Convenciones
-
-- **Ramas base:** `main` (producción) y `develop` (integración).
-- **Ramas de trabajo:** Siempre desde `develop` usando `kebab-case` en inglés:
-  - `feat/hu-03-typeorm-migrations-seeds`
-  - `fix/hu-05-auth-token-refresh`
-- **Commits (_Conventional Commits_):** En inglés y formato imperativo:
-  - `feat(database): add initial schema migration with check constraints and indexes`
-  - `feat(database): add idempotent seeds for admin, cohorts, groups, skills and badges`
-
----
-
-## Historial Técnico: Hitos Implementados y Resolución de Errores
-
-Durante la configuración inicial y el desarrollo de la capa de datos (`[HU-01]` y `[HU-03]`), se implementaron decisiones arquitectónicas clave y se resolvieron incidencias propias de entornos modernos con **Node ESM + TypeORM**:
-
-### 1. Implementación Realizada
-
-- **Configuración Segura (`synchronize: false`):** Se desactivó la sincronización automática de TypeORM tanto en tiempo de ejecución (`AppModule`) como en CLI (`data-source.ts`) para garantizar cambios controlados mediante migraciones versionadas.
-- **Esquema Relacional Robusto:** Se creó la migración inicial (`InitialSchema`) con tipos `ENUM` nativos en PostgreSQL, restricciones de integridad `CHECK` (ej. `end_date >= start_date`, `max_team_size >= min_team_size`), reglas explícitas `ON DELETE` (`CASCADE`, `SET NULL`, `RESTRICT`), índices compuestos para consultas de feed/mensajería e índices parciales únicos.
-- **Seeds Idempotentes:** Se implementó `src/database/seeds/run-seed.ts` dentro de una transacción ACID (`QueryRunner`), permitiendo ejecutar `npm run seed` múltiples veces sin duplicar registros ni romper claves únicas.
-
-### 2. Errores Encontrados y Soluciones Aplicadas
-
-#### A. `ERR_MODULE_NOT_FOUND` al ejecutar scripts TypeScript bajo Node ESM
-
-- **Causa:** Al tener `"type": "module"` en `package.json`, Node.js exige resoluciones de módulos ESM estrictas. Ejecutar `ts-node` de forma tradicional fallaba al no encontrar archivos importados sin la extensión `.js` explícita.
-- **Solución:**
-  1. Se actualizaron todas las importaciones relativas en TypeScript para incluir la extensión `.js` (ej. `import { AppDataSource } from '../data-source.js'`).
-  2. Se configuraron los scripts de `package.json` (`typeorm` y `seed`) utilizando el cargador ESM nativo: `node --loader ts-node/esm`.
-
-#### B. Dependencia Circular en Entidades (`ReferenceError: Cannot access 'Cohort' before initialization`)
-
-- **Causa:** En modo ESM, los módulos se evalúan estrictamente en orden de importación. La relación bidireccional entre `Cohort` (`@OneToMany`) y `AcademicGroup` (`@ManyToOne`) provocaba que `AcademicGroup` intentara leer la referencia de clase `Cohort` en los metadatos del decorador antes de que `cohort.entity.ts` terminara de inicializarse. Intentar resolverlo con `import type` generó errores de compilación (`TS1361` / `TS7053`) porque TypeORM requiere referencias en tiempo de ejecución.
-- **Solución:** Se mantuvieron las importaciones normales para el tipado estricto de TypeScript, pero se reemplazaron las referencias directas de clase dentro de los decoradores relacionales por **referencias basadas en cadenas de texto (_string-based entity references_)**:
-  - En `Cohort`: `@OneToMany('AcademicGroup', 'cohort')`
-  - En `AcademicGroup`: `@ManyToOne('Cohort', 'academicGroups', { onDelete: 'CASCADE' })`
-    Esto desacopla la evaluación en tiempo de carga del módulo mientras TypeORM resuelve la relación dinámicamente al inicializar el `DataSource`.
-
-#### C. `QueryFailedError: relation "cohorts" does not exist` (`42P01`) al correr Seeds
-
-- **Causa:** Al conectar `run-seed.ts` contra una instancia nueva de PostgreSQL con `synchronize: false`, las tablas aún no existían porque la migración inicial no había sido aplicada.
-- **Solución:** Se estableció el orden obligatorio de inicialización de entorno: levantar PostgreSQL (`docker compose up -d`), ejecutar las migraciones pendientes (`npm run migration:run`) y finalmente poblar los datos base (`npm run seed`).
+Antes de migrar una base compartida/Supabase, confirmar variables `DB_*`, entorno
+y respaldo. No ejecutar migraciones de desarrollo directamente contra producción
+sin aprobación.
