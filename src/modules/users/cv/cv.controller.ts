@@ -19,7 +19,7 @@ import { CvAccessGuard } from './cv-access.guard.js';
 import { CvService } from './cv.service.js';
 import { CvQueryDto } from './dto/cv-query.dto.js';
 
-@ApiTags('users')
+@ApiTags('Users')
 @Controller('users')
 export class CvController {
   constructor(private readonly cvService: CvService) {}

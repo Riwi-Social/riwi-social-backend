@@ -1,11 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { AuthenticatedUser } from '../../../common/decorators/current-user.decorator.js';
+import {
+  AUTH_USER_REPOSITORY_PORT,
+  type AuthUserRepositoryPort,
+} from '../ports/auth-user.repository.port.js';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(
+    @Inject(AUTH_USER_REPOSITORY_PORT)
+    private readonly authUsers: AuthUserRepositoryPort,
+  ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -14,15 +21,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: AuthenticatedUser): Promise<AuthenticatedUser> {
+    const currentUser = await this.authUsers.findByIdForAuth(payload.sub);
+    if (!currentUser || currentUser.status !== 'ACTIVE') {
+      throw new UnauthorizedException('Inactive or unknown user.');
+    }
+
     return {
-      sub: payload.sub,
-      email: payload.email,
-      role: payload.role,
-      status: payload.status,
-      cohortId: payload.cohortId ?? null,
-      academicGroupId: payload.academicGroupId ?? null,
-      tlArea: payload.tlArea ?? null,
-      mustChangePassword: payload.mustChangePassword ?? false,
+      sub: currentUser.id,
+      email: currentUser.email,
+      role: currentUser.role as AuthenticatedUser['role'],
+      status: currentUser.status as AuthenticatedUser['status'],
+      cohortId: currentUser.cohortId ?? null,
+      academicGroupId: currentUser.academicGroupId ?? null,
+      tlArea: currentUser.tlArea ?? null,
+      mustChangePassword: currentUser.mustChangePassword,
     };
   }
 }
