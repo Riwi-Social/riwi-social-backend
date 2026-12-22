@@ -5,6 +5,8 @@ import databaseConfig from './config/database.config.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CvModule } from './modules/users/cv/cv.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { CohortsModule } from './modules/academic/cohorts/cohorts.module.js';
+import { UsersLifecycleModule } from './modules/users/lifecycle/users-lifecycle.module.js';
 
 @Module({
   imports: [
@@ -31,6 +33,8 @@ import { UsersModule } from './modules/users/users.module.js';
     AuthModule,
     CvModule,
     UsersModule,
+    CohortsModule,
+    UsersLifecycleModule,
   ],
 })
 export class AppModule {}
