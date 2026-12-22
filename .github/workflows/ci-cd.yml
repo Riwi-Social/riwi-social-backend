@@ -48,6 +48,28 @@ jobs:
     name: Unit & E2E Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: riwi_user
+          POSTGRES_PASSWORD: riwi_password
+          POSTGRES_DB: riwi_social
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U riwi_user -d riwi_social"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: riwi_user
+      DB_PASSWORD: riwi_password
+      DB_NAME: riwi_social
+      DB_SSL: 'false'
+      JWT_SECRET: ci-test-secret
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -63,6 +85,9 @@ jobs:
 
       - name: Unit tests with coverage
         run: npm run test:cov
+
+      - name: Run database migrations
+        run: npm run migration:run
 
       - name: E2E tests
         run: npm run test:e2e
@@ -169,7 +194,9 @@ jobs:
             git checkout main
             git pull --ff-only origin main
             docker compose build api
-            if grep -q '"migration:run"' package.json; then
+            if grep -q '"migration:run:prod"' package.json; then
+              docker compose run --rm api npm run migration:run:prod
+            elif grep -q '"migration:run"' package.json; then
               docker compose run --rm api npm run migration:run
             fi
             docker compose up -d --no-deps api
