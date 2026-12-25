@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { CvModule } from './modules/users/cv/cv.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { CohortsModule } from './modules/academic/cohorts/cohorts.module.js';
+import { AcademicGroupsModule } from './modules/academic/academic-groups/academic-groups.module.js';
 import { UsersLifecycleModule } from './modules/users/lifecycle/users-lifecycle.module.js';
 
 @Module({
@@ -34,6 +35,7 @@ import { UsersLifecycleModule } from './modules/users/lifecycle/users-lifecycle.
     CvModule,
     UsersModule,
     CohortsModule,
+    AcademicGroupsModule,
     UsersLifecycleModule,
   ],
 })

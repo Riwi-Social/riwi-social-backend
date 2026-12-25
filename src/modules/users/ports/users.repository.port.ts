@@ -28,6 +28,7 @@ export interface CreatedUserRecord {
 }
 
 export interface UsersRepositoryPort {
+  findAll(): Promise<CreatedUserRecord[]>;
   findExistingEmails(emails: string[]): Promise<string[]>;
   findExistingAcademicGroupIds(ids: string[]): Promise<string[]>;
   createOne(input: CreateUserPersistenceInput): Promise<CreatedUserRecord>;

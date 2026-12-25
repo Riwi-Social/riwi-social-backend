@@ -11,6 +11,28 @@ export interface CohortGraduationRecord {
   currentPhase: CohortPhase;
 }
 
+export interface CohortRecord {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  status: CohortStatus;
+  currentPhase: CohortPhase;
+  createdAt: Date;
+}
+
+export interface CreateCohortInput {
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface CohortListScope {
+  userId: string;
+  role: string;
+  tlArea: string | null;
+}
+
 export type GraduateCohortResult =
   | { kind: 'not-found' }
   | { kind: 'invalid-exclusions'; invalidUserIds: string[] }
@@ -22,6 +44,8 @@ export type GraduateCohortResult =
     };
 
 export interface CohortsRepositoryPort {
+  createCohort(input: CreateCohortInput): Promise<CohortRecord>;
+  findAll(scope: CohortListScope): Promise<CohortRecord[]>;
   graduateCohort(
     cohortId: string,
     excludeUserIds: string[],

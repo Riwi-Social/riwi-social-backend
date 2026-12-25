@@ -19,6 +19,13 @@ export class TypeOrmUsersRepository implements UsersRepositoryPort {
     private readonly groupRepo: Repository<AcademicGroup>,
   ) {}
 
+  async findAll(): Promise<CreatedUserRecord[]> {
+    const users = await this.userRepo.find({
+      order: { createdAt: 'DESC' },
+    });
+    return users.map((user) => this.toRecord(user));
+  }
+
   async findExistingEmails(emails: string[]): Promise<string[]> {
     if (emails.length === 0) return [];
     const normalized = emails.map((e) => e.trim().toLowerCase());

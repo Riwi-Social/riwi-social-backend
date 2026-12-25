@@ -14,11 +14,15 @@ import type { CohortsRepositoryPort } from '../ports/cohorts.repository.port.js'
 describe('CohortsService', () => {
   let service: CohortsService;
   let repository: {
+    createCohort: ReturnType<typeof vi.fn>;
+    findAll: ReturnType<typeof vi.fn>;
     graduateCohort: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     repository = {
+      createCohort: vi.fn(),
+      findAll: vi.fn(),
       graduateCohort: vi.fn(),
     };
     service = new CohortsService(
@@ -52,6 +56,54 @@ describe('CohortsService', () => {
       '11111111-1111-4111-8111-111111111111',
       ['33333333-3333-4333-8333-333333333333'],
     );
+  });
+
+  it('creates a cohort when dates are valid', async () => {
+    const cohort = {
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Cohort 2027',
+      startDate: '2027-01-15',
+      endDate: '2027-06-30',
+      status: CohortStatus.ACTIVE,
+      currentPhase: CohortPhase.BASIC,
+      createdAt: new Date('2027-01-01T00:00:00.000Z'),
+    };
+    repository.createCohort.mockResolvedValue(cohort);
+
+    await expect(
+      service.createCohort({
+        name: '  Cohort 2027 ',
+        startDate: '2027-01-15',
+        endDate: '2027-06-30',
+      }),
+    ).resolves.toEqual(cohort);
+    expect(repository.createCohort).toHaveBeenCalledWith({
+      name: 'Cohort 2027',
+      startDate: '2027-01-15',
+      endDate: '2027-06-30',
+    });
+  });
+
+  it('rejects a cohort whose end date precedes its start date', async () => {
+    await expect(
+      service.createCohort({
+        name: 'Cohort 2027',
+        startDate: '2027-06-30',
+        endDate: '2027-01-15',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('lists cohorts', async () => {
+    repository.findAll.mockResolvedValue([]);
+
+    await expect(
+      service.findAll({
+        userId: '33333333-3333-4333-8333-333333333333',
+        role: 'ADMIN',
+        tlArea: null,
+      }),
+    ).resolves.toEqual([]);
   });
 
   it('throws NotFoundException when the cohort does not exist', async () => {

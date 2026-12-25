@@ -9,9 +9,11 @@ import type {
   CohortPhase,
   CohortStatus,
 } from '../../../shared/enums/domain.enums.js';
+import type { CreateCohortDto } from './dto/create-cohort.dto.js';
 import type { GraduateCohortDto } from './dto/graduate-cohort.dto.js';
 import {
   COHORTS_REPOSITORY_PORT,
+  type CohortListScope,
   type CohortsRepositoryPort,
 } from './ports/cohorts.repository.port.js';
 
@@ -22,12 +24,37 @@ export interface GraduateCohortResponse {
   graduatedUserIds: string[];
 }
 
+export interface CohortResponse {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  status: CohortStatus;
+  currentPhase: CohortPhase;
+  createdAt: Date;
+}
+
 @Injectable()
 export class CohortsService {
   constructor(
     @Inject(COHORTS_REPOSITORY_PORT)
     private readonly cohortsRepository: CohortsRepositoryPort,
   ) {}
+
+  async createCohort(dto: CreateCohortDto): Promise<CohortResponse> {
+    if (dto.endDate < dto.startDate) {
+      throw new BadRequestException('endDate must be on or after startDate.');
+    }
+    return this.cohortsRepository.createCohort({
+      name: dto.name.trim(),
+      startDate: dto.startDate,
+      endDate: dto.endDate,
+    });
+  }
+
+  async findAll(scope: CohortListScope): Promise<CohortResponse[]> {
+    return this.cohortsRepository.findAll(scope);
+  }
 
   async graduateCohort(
     cohortId: string,

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   Post,
   UploadedFile,
   UseGuards,
@@ -13,6 +14,7 @@ import {
   ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -43,6 +45,13 @@ const ALLOWED_CSV_MIMES = new Set([
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List all users (Admin only)' })
+  @ApiOkResponse({ description: 'Users listed successfully' })
+  findAll() {
+    return this.usersService.findAll();
+  }
 
   @Post()
   @ApiOperation({ summary: 'Create a single user (Admin only)' })

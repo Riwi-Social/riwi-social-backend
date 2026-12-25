@@ -49,6 +49,10 @@ export class UsersService {
     private readonly usersRepository: UsersRepositoryPort,
   ) {}
 
+  async findAll(): Promise<CreatedUserRecord[]> {
+    return this.usersRepository.findAll();
+  }
+
   async createUser(dto: CreateUserDto): Promise<CreatedUserRecord> {
     const email = dto.email.trim().toLowerCase();
 

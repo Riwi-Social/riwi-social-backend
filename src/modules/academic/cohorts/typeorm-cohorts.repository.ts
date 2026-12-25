@@ -10,13 +10,74 @@ import {
   Role,
 } from '../../../shared/enums/domain.enums.js';
 import type {
+  CohortRecord,
   CohortsRepositoryPort,
+  CohortListScope,
+  CreateCohortInput,
   GraduateCohortResult,
 } from './ports/cohorts.repository.port.js';
 
 @Injectable()
 export class TypeOrmCohortsRepository implements CohortsRepositoryPort {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+
+  async createCohort(input: CreateCohortInput): Promise<CohortRecord> {
+    const cohortRepository = this.dataSource.getRepository(Cohort);
+    const cohort = cohortRepository.create({
+      name: input.name,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      status: CohortStatus.ACTIVE,
+      currentPhase: CohortPhase.BASIC,
+    });
+    const saved = await cohortRepository.save(cohort);
+    return this.toRecord(saved);
+  }
+
+  async findAll(scope: CohortListScope): Promise<CohortRecord[]> {
+    if (
+      scope.role !== 'ADMIN' &&
+      (scope.role !== 'TL' || scope.tlArea !== 'HSE')
+    ) {
+      if (scope.role === 'TL' && scope.tlArea) {
+        const rows = await this.dataSource.query<
+          {
+            id: string;
+            name: string;
+            start_date: string;
+            end_date: string;
+            status: CohortStatus;
+            current_phase: CohortPhase;
+            created_at: Date;
+          }[]
+        >(
+          `SELECT DISTINCT c.id, c.name, c.start_date, c.end_date,
+                  c.status, c.current_phase, c.created_at
+             FROM cohorts c
+             JOIN academic_groups ag ON ag.cohort_id = c.id
+             JOIN academic_group_tls agt ON agt.academic_group_id = ag.id
+            WHERE agt.tl_id = $1
+              AND agt.area = $2`,
+          [scope.userId, scope.tlArea],
+        );
+        return rows.map((cohort) => ({
+          id: cohort.id,
+          name: cohort.name,
+          startDate: cohort.start_date,
+          endDate: cohort.end_date,
+          status: cohort.status,
+          currentPhase: cohort.current_phase,
+          createdAt: new Date(cohort.created_at),
+        }));
+      }
+      return [];
+    }
+
+    const cohorts = await this.dataSource.getRepository(Cohort).find({
+      order: { createdAt: 'DESC' },
+    });
+    return cohorts.map((cohort) => this.toRecord(cohort));
+  }
 
   async graduateCohort(
     cohortId: string,
@@ -108,6 +169,18 @@ export class TypeOrmCohortsRepository implements CohortsRepositoryPort {
       id: cohort.id,
       status: cohort.status,
       currentPhase: cohort.currentPhase,
+    };
+  }
+
+  private toRecord(cohort: Cohort): CohortRecord {
+    return {
+      id: cohort.id,
+      name: cohort.name,
+      startDate: cohort.startDate,
+      endDate: cohort.endDate,
+      status: cohort.status,
+      currentPhase: cohort.currentPhase,
+      createdAt: cohort.createdAt,
     };
   }
 }
