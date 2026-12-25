@@ -20,6 +20,7 @@ vi.mock('bcrypt', () => ({
 describe('UsersService', () => {
   let service: UsersService;
   let repository: {
+    findAll: ReturnType<typeof vi.fn>;
     findExistingEmails: ReturnType<typeof vi.fn>;
     findExistingAcademicGroupIds: ReturnType<typeof vi.fn>;
     createOne: ReturnType<typeof vi.fn>;
@@ -29,6 +30,7 @@ describe('UsersService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     repository = {
+      findAll: vi.fn().mockResolvedValue([]),
       findExistingEmails: vi.fn().mockResolvedValue([]),
       findExistingAcademicGroupIds: vi.fn().mockResolvedValue([]),
       createOne: vi.fn().mockImplementation(async (input) => ({
@@ -43,6 +45,11 @@ describe('UsersService', () => {
       ),
     };
     service = new UsersService(repository as unknown as UsersRepositoryPort);
+  });
+
+  it('lists all users through the repository', async () => {
+    await expect(service.findAll()).resolves.toEqual([]);
+    expect(repository.findAll).toHaveBeenCalled();
   });
 
   describe('createUser', () => {

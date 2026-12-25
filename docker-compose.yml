@@ -1,0 +1,76 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: riwi-social-api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3000}
+      AWS_REGION: ${AWS_REGION:-us-east-2}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-riwi-social-media-825651620629}
+    expose:
+      - '3000'
+    networks:
+      - riwi-net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: riwi-social-nginx
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:-_}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    command: ['/bin/sh', '/entrypoint.sh']
+    networks:
+      - riwi-net
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: riwi-social-certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+    entrypoint: >-
+      /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"
+    networks:
+      - riwi-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: riwi-social-local-db
+    profiles:
+      - local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-riwi_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-riwi_password}
+      POSTGRES_DB: ${DB_NAME:-riwi_social}
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - riwi-net
+
+networks:
+  riwi-net:
+    driver: bridge
+
+volumes:
+  postgres_data:

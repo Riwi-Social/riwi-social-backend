@@ -9,11 +9,17 @@ import type { CohortsService } from '../cohorts.service.js';
 describe('CohortsController', () => {
   let controller: CohortsController;
   let cohortsService: {
+    createCohort: ReturnType<typeof vi.fn>;
+    findAll: ReturnType<typeof vi.fn>;
     graduateCohort: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     cohortsService = {
+      createCohort: vi.fn().mockResolvedValue({
+        id: '11111111-1111-4111-8111-111111111111',
+      }),
+      findAll: vi.fn().mockResolvedValue([]),
       graduateCohort: vi.fn().mockResolvedValue({
         id: '11111111-1111-4111-8111-111111111111',
         status: CohortStatus.FINISHED,
@@ -35,5 +41,32 @@ describe('CohortsController', () => {
     await controller.graduate(cohortId, dto);
 
     expect(cohortsService.graduateCohort).toHaveBeenCalledWith(cohortId, dto);
+  });
+
+  it('delegates cohort creation to CohortsService', async () => {
+    const dto = {
+      name: 'Cohort 2027',
+      startDate: '2027-01-15',
+      endDate: '2027-06-30',
+    };
+
+    await controller.create(dto);
+
+    expect(cohortsService.createCohort).toHaveBeenCalledWith(dto);
+  });
+
+  it('delegates cohort listing to CohortsService', async () => {
+    await controller.findAll({
+      sub: '33333333-3333-4333-8333-333333333333',
+      email: 'admin@riwi.io',
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    });
+
+    expect(cohortsService.findAll).toHaveBeenCalledWith({
+      userId: '33333333-3333-4333-8333-333333333333',
+      role: 'ADMIN',
+      tlArea: null,
+    });
   });
 });

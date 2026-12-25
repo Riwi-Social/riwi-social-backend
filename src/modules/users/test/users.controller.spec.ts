@@ -7,16 +7,23 @@ import type { UsersService } from '../users.service.js';
 describe('UsersController', () => {
   let controller: UsersController;
   let usersService: {
+    findAll: ReturnType<typeof vi.fn>;
     createUser: ReturnType<typeof vi.fn>;
     bulkUploadCsv: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     usersService = {
+      findAll: vi.fn().mockResolvedValue([]),
       createUser: vi.fn().mockResolvedValue({ id: 'user-1' }),
       bulkUploadCsv: vi.fn().mockResolvedValue({ createdCount: 1, users: [] }),
     };
     controller = new UsersController(usersService as unknown as UsersService);
+  });
+
+  it('should delegate administrative user listing to UsersService', async () => {
+    await controller.findAll();
+    expect(usersService.findAll).toHaveBeenCalled();
   });
 
   it('should delegate single user creation to UsersService with documentNumber', async () => {
