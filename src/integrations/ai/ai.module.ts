@@ -10,8 +10,14 @@ import {
 
 @Module({
   providers: [
-    ExternalApiModerationAdapter,
-    BedrockModerationAdapter,
+    {
+      provide: ExternalApiModerationAdapter,
+      useFactory: () => new ExternalApiModerationAdapter(),
+    },
+    {
+      provide: BedrockModerationAdapter,
+      useFactory: () => new BedrockModerationAdapter(),
+    },
     MockModerationAdapter,
     {
       provide: AI_MODERATION_PROVIDER_PORT,
