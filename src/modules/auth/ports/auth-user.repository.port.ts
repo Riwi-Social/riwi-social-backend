@@ -2,6 +2,8 @@ export const AUTH_USER_REPOSITORY_PORT = Symbol('AUTH_USER_REPOSITORY_PORT');
 
 export interface AuthUserRecord {
   id: string;
+  fullName?: string;
+  avatarUrl?: string | null;
   email: string;
   passwordHash: string;
   role: string;

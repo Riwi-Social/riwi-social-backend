@@ -62,12 +62,15 @@ export class AuthService {
       mustChangePassword: user.mustChangePassword,
       user: {
         id: user.id,
+        fullName: user.fullName ?? user.email,
         email: user.email,
         role: user.role,
         status: user.status,
         cohortId: user.cohortId ?? null,
         academicGroupId: user.academicGroupId ?? null,
         tlArea: user.tlArea ?? null,
+        avatarUrl: user.avatarUrl ?? null,
+        mustChangePassword: user.mustChangePassword,
       },
     };
   }
@@ -80,12 +83,14 @@ export class AuthService {
 
     return {
       id: user.id,
+      fullName: user.fullName ?? user.email,
       email: user.email,
       role: user.role,
       status: user.status,
       cohortId: user.cohortId ?? null,
       academicGroupId: user.academicGroupId ?? null,
       tlArea: user.tlArea ?? null,
+      avatarUrl: user.avatarUrl ?? null,
       mustChangePassword: user.mustChangePassword,
     };
   }

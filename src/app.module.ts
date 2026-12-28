@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import databaseConfig from './config/database.config.js';
 import { AiModule } from './integrations/ai/ai.module.js';
+import { StorageModule } from './integrations/storage/storage.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ModerationModule } from './modules/moderation/moderation.module.js';
 import { CvModule } from './modules/users/cv/cv.module.js';
@@ -37,6 +38,7 @@ import { UsersLifecycleModule } from './modules/users/lifecycle/users-lifecycle.
     AuthModule,
     CvModule,
     ModerationModule,
+    StorageModule,
     UsersModule,
     CohortsModule,
     AcademicGroupsModule,

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type {
   AiModerationProvider,
   AiModerationRequest,
@@ -27,6 +27,9 @@ const DEFAULT_MODELS: Record<ExternalAiVendor, string> = {
   groq: 'llama-3.1-8b-instant',
 };
 
+export const EXTERNAL_AI_CONFIG_TOKEN = Symbol('EXTERNAL_AI_CONFIG_TOKEN');
+export const EXTERNAL_AI_FETCH_TOKEN = Symbol('EXTERNAL_AI_FETCH_TOKEN');
+
 @Injectable()
 export class ExternalApiModerationAdapter implements AiModerationProvider {
   readonly providerName: string;
@@ -34,7 +37,11 @@ export class ExternalApiModerationAdapter implements AiModerationProvider {
   private readonly fetchFn: FetchLike;
 
   constructor(
+    @Optional()
+    @Inject(EXTERNAL_AI_CONFIG_TOKEN)
     config?: Partial<ExternalApiModerationConfig>,
+    @Optional()
+    @Inject(EXTERNAL_AI_FETCH_TOKEN)
     fetchFn: FetchLike = fetch,
   ) {
     const vendor = this.resolveVendor(

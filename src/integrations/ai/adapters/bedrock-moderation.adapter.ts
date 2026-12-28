@@ -2,7 +2,7 @@ import {
   BedrockRuntimeClient,
   ConverseCommand,
 } from '@aws-sdk/client-bedrock-runtime';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type {
   AiModerationProvider,
   AiModerationRequest,
@@ -34,6 +34,9 @@ export interface BedrockClientLike {
 
 const DEFAULT_BEDROCK_MODEL_ID = 'amazon.nova-micro-v1:0';
 
+export const BEDROCK_AI_CONFIG_TOKEN = Symbol('BEDROCK_AI_CONFIG_TOKEN');
+export const BEDROCK_AI_CLIENT_TOKEN = Symbol('BEDROCK_AI_CLIENT_TOKEN');
+
 @Injectable()
 export class BedrockModerationAdapter implements AiModerationProvider {
   readonly providerName = 'bedrock';
@@ -41,7 +44,11 @@ export class BedrockModerationAdapter implements AiModerationProvider {
   private readonly client: BedrockClientLike;
 
   constructor(
+    @Optional()
+    @Inject(BEDROCK_AI_CONFIG_TOKEN)
     config?: Partial<BedrockModerationConfig>,
+    @Optional()
+    @Inject(BEDROCK_AI_CLIENT_TOKEN)
     client?: BedrockClientLike,
   ) {
     this.config = {
