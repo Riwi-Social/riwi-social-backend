@@ -75,8 +75,8 @@ export class TypeOrmShowcaseRepository implements ShowcaseRepositoryPort {
               tsi.selected_for_interview
          FROM talent_shortlist_items tsi
          JOIN users u ON u.id = tsi.coder_id
-         LEFT JOIN cohorts c ON c.id = u.cohort_id
          LEFT JOIN academic_groups ag ON ag.id = u.academic_group_id
+         LEFT JOIN cohorts c ON c.id = ag.cohort_id
         WHERE tsi.shortlist_id = $1
         ORDER BY u.full_name ASC`,
       [shortlistId],
