@@ -9,6 +9,7 @@ import { StorageModule } from './integrations/storage/storage.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CommunicationModule } from './modules/communication/communication.module.js';
 import { ModerationModule } from './modules/moderation/moderation.module.js';
+import { ShowcaseModule } from './modules/employability/showcase/showcase.module.js';
 import { ProjectMeetingModule } from './modules/projects/meeting/project-meeting.module.js';
 import { CvModule } from './modules/users/cv/cv.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -51,6 +52,7 @@ import { UsersLifecycleModule } from './modules/users/lifecycle/users-lifecycle.
     CohortsModule,
     AcademicGroupsModule,
     UsersLifecycleModule,
+    ShowcaseModule,
   ],
 })
 export class AppModule {}
