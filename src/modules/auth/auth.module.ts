@@ -38,6 +38,6 @@ import { TypeOrmAuthUserRepository } from './typeorm-auth-user.repository.js';
       useExisting: TypeOrmAuthUserRepository,
     },
   ],
-  exports: [AuthService, JwtModule, PassportModule],
+  exports: [AuthService, JwtModule, PassportModule, AUTH_USER_REPOSITORY_PORT],
 })
 export class AuthModule {}
