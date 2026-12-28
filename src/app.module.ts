@@ -6,6 +6,7 @@ import { AiModule } from './integrations/ai/ai.module.js';
 import { StorageModule } from './integrations/storage/storage.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ModerationModule } from './modules/moderation/moderation.module.js';
+import { ShowcaseModule } from './modules/employability/showcase/showcase.module.js';
 import { CvModule } from './modules/users/cv/cv.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { CohortsModule } from './modules/academic/cohorts/cohorts.module.js';
@@ -43,6 +44,7 @@ import { UsersLifecycleModule } from './modules/users/lifecycle/users-lifecycle.
     CohortsModule,
     AcademicGroupsModule,
     UsersLifecycleModule,
+    ShowcaseModule,
   ],
 })
 export class AppModule {}
