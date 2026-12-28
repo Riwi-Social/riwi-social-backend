@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Optional,
+} from '@nestjs/common';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
@@ -30,12 +35,18 @@ export interface StorageConfig {
   publicCdnUrl?: string;
 }
 
+export const STORAGE_CONFIG_TOKEN = Symbol('STORAGE_CONFIG_TOKEN');
+export const STORAGE_S3_CLIENT_TOKEN = Symbol('STORAGE_S3_CLIENT_TOKEN');
+
 @Injectable()
 export class StorageService implements MediaStoragePort {
   private readonly config: StorageConfig;
   private readonly s3Client: S3Client;
 
-  constructor(config?: Partial<StorageConfig>, s3Client?: S3Client) {
+  constructor(
+    @Optional() @Inject(STORAGE_CONFIG_TOKEN) config?: Partial<StorageConfig>,
+    @Optional() @Inject(STORAGE_S3_CLIENT_TOKEN) s3Client?: S3Client,
+  ) {
     this.config = this.resolveConfig(config);
     this.s3Client = s3Client ?? this.createS3Client(this.config);
   }

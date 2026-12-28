@@ -39,6 +39,9 @@ class ModerationTimeoutError extends Error {
   }
 }
 
+export const AI_POST_TIMEOUT_TOKEN = Symbol('AI_POST_TIMEOUT_TOKEN');
+export const AI_CHAT_TIMEOUT_TOKEN = Symbol('AI_CHAT_TIMEOUT_TOKEN');
+
 @Injectable()
 export class AiModerationService {
   private readonly logger = new Logger(AiModerationService.name);
@@ -48,8 +51,8 @@ export class AiModerationService {
   constructor(
     @Inject(AI_MODERATION_PROVIDER_PORT)
     private readonly provider: AiModerationProvider,
-    @Optional() postTimeoutMs?: number,
-    @Optional() chatTimeoutMs?: number,
+    @Optional() @Inject(AI_POST_TIMEOUT_TOKEN) postTimeoutMs?: number,
+    @Optional() @Inject(AI_CHAT_TIMEOUT_TOKEN) chatTimeoutMs?: number,
   ) {
     this.postTimeoutMs =
       postTimeoutMs ??

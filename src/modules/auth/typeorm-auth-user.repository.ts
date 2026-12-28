@@ -17,12 +17,14 @@ export class TypeOrmAuthUserRepository implements AuthUserRepositoryPort {
   private toAuthUserRecord(user: User): AuthUserRecord {
     return {
       id: user.id,
+      fullName: user.fullName,
+      avatarUrl: user.avatarUrl ?? null,
       email: user.email,
       passwordHash: user.passwordHash,
       role: String(user.role),
       status: String(user.status),
       mustChangePassword: false,
-      cohortId: null,
+      cohortId: user.academicGroup?.cohortId ?? null,
       academicGroupId: user.academicGroupId ?? null,
       tlArea: user.tlArea ? String(user.tlArea) : null,
     };
@@ -33,6 +35,7 @@ export class TypeOrmAuthUserRepository implements AuthUserRepositoryPort {
 
     const user = await this.userRepo
       .createQueryBuilder('user')
+      .leftJoinAndSelect('user.academicGroup', 'academicGroup')
       .where('LOWER(user.email) = :email', { email: normalizedEmail })
       .getOne();
 
@@ -40,7 +43,10 @@ export class TypeOrmAuthUserRepository implements AuthUserRepositoryPort {
   }
 
   async findByIdForAuth(id: string): Promise<AuthUserRecord | null> {
-    const user = await this.userRepo.findOne({ where: { id } });
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: { academicGroup: true },
+    });
     return user ? this.toAuthUserRecord(user) : null;
   }
 

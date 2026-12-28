@@ -1,4 +1,10 @@
-import { Body, Controller, Inject, Post, Req } from '@nestjs/common';
+import { Body, Controller, Inject, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  CurrentUser,
+  type AuthenticatedUser,
+} from '../../common/decorators/current-user.decorator.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { CreatePresignedUrlDto } from './dto/create-presigned-url.dto.js';
 import type { PresignedUrlResponseDto } from './dto/presigned-url-response.dto.js';
 import {
@@ -6,13 +12,9 @@ import {
   type MediaStoragePort,
 } from './ports/media-storage.port.js';
 
-interface RequestWithUser {
-  user?: {
-    sub?: string;
-    id?: string;
-  };
-}
-
+@ApiTags('Storage')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('storage')
 export class StorageController {
   constructor(
@@ -21,11 +23,13 @@ export class StorageController {
   ) {}
 
   @Post('presigned-url')
+  @ApiOperation({
+    summary: 'Generate a presigned S3 PUT URL for direct media uploads',
+  })
   async createPresignedUrl(
     @Body() dto: CreatePresignedUrlDto,
-    @Req() req: RequestWithUser,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<PresignedUrlResponseDto> {
-    const actorId = req.user?.sub ?? req.user?.id;
-    return this.mediaStorage.createPresignedUploadUrl(dto, actorId);
+    return this.mediaStorage.createPresignedUploadUrl(dto, user.sub);
   }
 }

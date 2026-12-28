@@ -1,4 +1,10 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Optional,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { AuthenticatedUser } from '../../../common/decorators/current-user.decorator.js';
@@ -12,11 +18,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     @Inject(AUTH_USER_REPOSITORY_PORT)
     private readonly authUsers: AuthUserRepositoryPort,
+    @Optional() configService?: ConfigService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET ?? 'dev-secret-change-me',
+      secretOrKey:
+        configService?.get<string>('JWT_SECRET') ??
+        process.env.JWT_SECRET ??
+        'dev-secret-change-me',
     });
   }
 

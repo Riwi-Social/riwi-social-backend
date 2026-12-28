@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -15,11 +16,16 @@ import { TypeOrmAuthUserRepository } from './typeorm-auth-user.repository.js';
   imports: [
     TypeOrmModule.forFeature([User, AcademicGroup, Cohort]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'dev-secret-change-me',
-      signOptions: {
-        expiresIn: (process.env.JWT_EXPIRES_IN ?? '1d') as never,
-      },
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret:
+          configService.get<string>('JWT_SECRET') ?? 'dev-secret-change-me',
+        signOptions: {
+          expiresIn: (configService.get<string>('JWT_EXPIRES_IN') ??
+            '1d') as never,
+        },
+      }),
     }),
   ],
   controllers: [AuthController],
