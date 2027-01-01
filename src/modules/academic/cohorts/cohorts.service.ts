@@ -11,6 +11,7 @@ import type {
 } from '../../../shared/enums/domain.enums.js';
 import type { CreateCohortDto } from './dto/create-cohort.dto.js';
 import type { GraduateCohortDto } from './dto/graduate-cohort.dto.js';
+import type { UpdateCohortDto } from './dto/update-cohort.dto.js';
 import {
   COHORTS_REPOSITORY_PORT,
   type CohortListScope,
@@ -54,6 +55,45 @@ export class CohortsService {
 
   async findAll(scope: CohortListScope): Promise<CohortResponse[]> {
     return this.cohortsRepository.findAll(scope);
+  }
+
+  async updateCohort(
+    cohortId: string,
+    dto: UpdateCohortDto,
+  ): Promise<CohortResponse> {
+    if (
+      dto.name === undefined &&
+      dto.startDate === undefined &&
+      dto.endDate === undefined
+    ) {
+      throw new BadRequestException(
+        'At least one field (name, startDate, endDate) is required.',
+      );
+    }
+
+    const current = await this.cohortsRepository.findForEdit(cohortId);
+    if (!current) {
+      throw new NotFoundException('Cohort not found.');
+    }
+    if (current.status !== 'ACTIVE') {
+      throw new ConflictException('Only active cohorts can be edited.');
+    }
+
+    const startDate = dto.startDate ?? current.startDate;
+    const endDate = dto.endDate ?? current.endDate;
+    if (endDate < startDate) {
+      throw new BadRequestException('endDate must be on or after startDate.');
+    }
+
+    const updated = await this.cohortsRepository.updateCohort(cohortId, {
+      name: dto.name?.trim(),
+      startDate: dto.startDate,
+      endDate: dto.endDate,
+    });
+    if (!updated) {
+      throw new ConflictException('Cohort is no longer editable.');
+    }
+    return updated;
   }
 
   async graduateCohort(

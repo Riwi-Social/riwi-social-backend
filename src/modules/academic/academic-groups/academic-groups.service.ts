@@ -1,13 +1,16 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { CreateAcademicGroupDto } from './dto/create-academic-group.dto.js';
+import type { AssignAcademicGroupTlDto } from './dto/assign-academic-group-tl.dto.js';
 import {
   ACADEMIC_GROUPS_REPOSITORY_PORT,
   type AcademicGroupListScope,
+  type AcademicGroupTlsScope,
   type AcademicGroupsRepositoryPort,
 } from './ports/academic-groups.repository.port.js';
 
@@ -47,5 +50,39 @@ export class AcademicGroupsService {
 
   findAll(scope: AcademicGroupListScope) {
     return this.repository.findAll(scope);
+  }
+
+  async findTls(groupId: string, scope: AcademicGroupTlsScope) {
+    const result = await this.repository.findTls(groupId, scope);
+    if (result.kind === 'not-found') {
+      throw new NotFoundException('Academic group not found.');
+    }
+    if (result.kind === 'forbidden') {
+      throw new ForbiddenException(
+        'You cannot consult assignments for this academic group.',
+      );
+    }
+    return result.assignments;
+  }
+
+  async assignTl(groupId: string, dto: AssignAcademicGroupTlDto) {
+    const result = await this.repository.assignTl(groupId, dto.tlId, dto.area);
+    if (result.kind === 'group-not-found') {
+      throw new NotFoundException('Academic group not found.');
+    }
+    if (result.kind === 'tl-not-found') {
+      throw new NotFoundException('TL user not found.');
+    }
+    if (result.kind === 'invalid-tl') {
+      throw new BadRequestException(
+        'The user must be an ACTIVE TL with a tlArea.',
+      );
+    }
+    if (result.kind === 'area-mismatch') {
+      throw new BadRequestException(
+        'The requested area must match the TL tlArea.',
+      );
+    }
+    return result.assignment;
   }
 }

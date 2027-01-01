@@ -27,6 +27,12 @@ export interface CreateCohortInput {
   endDate: string;
 }
 
+export interface UpdateCohortInput {
+  name?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 export interface CohortListScope {
   userId: string;
   role: string;
@@ -46,6 +52,11 @@ export type GraduateCohortResult =
 export interface CohortsRepositoryPort {
   createCohort(input: CreateCohortInput): Promise<CohortRecord>;
   findAll(scope: CohortListScope): Promise<CohortRecord[]>;
+  findForEdit(cohortId: string): Promise<CohortRecord | null>;
+  updateCohort(
+    cohortId: string,
+    input: UpdateCohortInput,
+  ): Promise<CohortRecord | null>;
   graduateCohort(
     cohortId: string,
     excludeUserIds: string[],

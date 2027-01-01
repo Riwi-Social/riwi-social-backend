@@ -3,12 +3,17 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { AcademicGroup } from '../entities/academic-group.entity.js';
 import { Cohort } from '../entities/cohort.entity.js';
+import type { TlArea } from '../../../shared/enums/domain.enums.js';
 import type {
   AcademicGroupListScope,
   AcademicGroupRecord,
+  AcademicGroupTlAssignmentRecord,
+  AcademicGroupTlsScope,
+  AssignAcademicGroupTlResult,
   AcademicGroupsRepositoryPort,
   CreateAcademicGroupInput,
   CreateAcademicGroupResult,
+  FindAcademicGroupTlsResult,
 } from './ports/academic-groups.repository.port.js';
 
 interface AcademicGroupRow {
@@ -92,6 +97,122 @@ export class TypeOrmAcademicGroupsRepository implements AcademicGroupsRepository
     }
 
     return [];
+  }
+
+  async findTls(
+    groupId: string,
+    scope: AcademicGroupTlsScope,
+  ): Promise<FindAcademicGroupTlsResult> {
+    const groups = await this.dataSource.query<{ id: string }[]>(
+      `SELECT id FROM academic_groups WHERE id = $1`,
+      [groupId],
+    );
+    if (groups.length === 0) return { kind: 'not-found' };
+
+    if (
+      scope.role === 'ADMIN' ||
+      (scope.role === 'TL' && scope.tlArea === 'HSE')
+    ) {
+      return {
+        kind: 'found',
+        assignments: await this.findTlsAssignments(groupId),
+      };
+    }
+
+    if (
+      scope.role === 'TL' &&
+      (scope.tlArea === 'DEV' || scope.tlArea === 'ENGLISH')
+    ) {
+      const access = await this.dataSource.query<{ tl_id: string }[]>(
+        `SELECT tl_id
+           FROM academic_group_tls
+          WHERE academic_group_id = $1
+            AND tl_id = $2
+            AND area = $3`,
+        [groupId, scope.userId, scope.tlArea],
+      );
+      if (access.length === 0) return { kind: 'forbidden' };
+      return {
+        kind: 'found',
+        assignments: await this.findTlsAssignments(groupId),
+      };
+    }
+
+    return { kind: 'forbidden' };
+  }
+
+  async assignTl(
+    groupId: string,
+    tlId: string,
+    area: TlArea,
+  ): Promise<AssignAcademicGroupTlResult> {
+    const groups = await this.dataSource.query<{ id: string }[]>(
+      `SELECT id FROM academic_groups WHERE id = $1`,
+      [groupId],
+    );
+    if (groups.length === 0) return { kind: 'group-not-found' };
+
+    const users = await this.dataSource.query<
+      {
+        id: string;
+        full_name: string;
+        role: string;
+        status: string;
+        tl_area: TlArea | null;
+      }[]
+    >(
+      `SELECT id, full_name, role, status, tl_area
+         FROM users
+        WHERE id = $1`,
+      [tlId],
+    );
+    const user = users[0];
+    if (!user) return { kind: 'tl-not-found' };
+    if (
+      user.role !== 'TL' ||
+      user.status !== 'ACTIVE' ||
+      user.tl_area === null
+    ) {
+      return { kind: 'invalid-tl' };
+    }
+    if (user.tl_area !== area) return { kind: 'area-mismatch' };
+
+    await this.dataSource.query(
+      `INSERT INTO academic_group_tls (academic_group_id, tl_id, area)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (academic_group_id, tl_id)
+       DO UPDATE SET area = EXCLUDED.area`,
+      [groupId, tlId, area],
+    );
+
+    return {
+      kind: 'assigned',
+      assignment: {
+        tlId,
+        fullName: user.full_name,
+        area,
+      },
+    };
+  }
+
+  private async findTlsAssignments(
+    groupId: string,
+  ): Promise<AcademicGroupTlAssignmentRecord[]> {
+    const rows = await this.dataSource.query<
+      { tl_id: string; full_name: string; area: TlArea }[]
+    >(
+      `SELECT agt.tl_id, u.full_name, agt.area
+         FROM academic_group_tls agt
+         JOIN users u ON u.id = agt.tl_id
+        WHERE agt.academic_group_id = $1
+        ORDER BY u.full_name ASC`,
+      [groupId],
+    );
+    return rows.map((row) => ({
+      tlId: row.tl_id,
+      fullName: row.full_name,
+      area: row.area,
+    }));
   }
 
   private toRecord(group: AcademicGroup): AcademicGroupRecord {

@@ -16,6 +16,8 @@ describe('CohortsService', () => {
   let repository: {
     createCohort: ReturnType<typeof vi.fn>;
     findAll: ReturnType<typeof vi.fn>;
+    findForEdit: ReturnType<typeof vi.fn>;
+    updateCohort: ReturnType<typeof vi.fn>;
     graduateCohort: ReturnType<typeof vi.fn>;
   };
 
@@ -23,6 +25,8 @@ describe('CohortsService', () => {
     repository = {
       createCohort: vi.fn(),
       findAll: vi.fn(),
+      findForEdit: vi.fn(),
+      updateCohort: vi.fn(),
       graduateCohort: vi.fn(),
     };
     service = new CohortsService(
@@ -104,6 +108,63 @@ describe('CohortsService', () => {
         tlArea: null,
       }),
     ).resolves.toEqual([]);
+  });
+
+  it('updates an active cohort with merged dates', async () => {
+    repository.findForEdit.mockResolvedValue({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Cohort 2027',
+      startDate: '2027-01-15',
+      endDate: '2027-06-30',
+      status: CohortStatus.ACTIVE,
+      currentPhase: CohortPhase.BASIC,
+      createdAt: new Date(),
+    });
+    repository.updateCohort.mockResolvedValue({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Cohort 2027 - Updated',
+      startDate: '2027-01-15',
+      endDate: '2027-07-30',
+      status: CohortStatus.ACTIVE,
+      currentPhase: CohortPhase.BASIC,
+      createdAt: new Date(),
+    });
+
+    await expect(
+      service.updateCohort('11111111-1111-4111-8111-111111111111', {
+        name: '  Cohort 2027 - Updated ',
+        endDate: '2027-07-30',
+      }),
+    ).resolves.toMatchObject({
+      name: 'Cohort 2027 - Updated',
+      endDate: '2027-07-30',
+    });
+    expect(repository.updateCohort).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      {
+        name: 'Cohort 2027 - Updated',
+        startDate: undefined,
+        endDate: '2027-07-30',
+      },
+    );
+  });
+
+  it('rejects invalid merged dates', async () => {
+    repository.findForEdit.mockResolvedValue({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Cohort 2027',
+      startDate: '2027-06-30',
+      endDate: '2027-07-30',
+      status: CohortStatus.ACTIVE,
+      currentPhase: CohortPhase.BASIC,
+      createdAt: new Date(),
+    });
+
+    await expect(
+      service.updateCohort('11111111-1111-4111-8111-111111111111', {
+        startDate: '2027-08-01',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('throws NotFoundException when the cohort does not exist', async () => {

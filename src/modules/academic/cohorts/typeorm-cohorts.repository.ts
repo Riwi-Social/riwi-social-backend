@@ -15,6 +15,7 @@ import type {
   CohortListScope,
   CreateCohortInput,
   GraduateCohortResult,
+  UpdateCohortInput,
 } from './ports/cohorts.repository.port.js';
 
 @Injectable()
@@ -77,6 +78,33 @@ export class TypeOrmCohortsRepository implements CohortsRepositoryPort {
       order: { createdAt: 'DESC' },
     });
     return cohorts.map((cohort) => this.toRecord(cohort));
+  }
+
+  async findForEdit(cohortId: string): Promise<CohortRecord | null> {
+    const cohort = await this.dataSource.getRepository(Cohort).findOne({
+      where: { id: cohortId },
+    });
+    return cohort ? this.toRecord(cohort) : null;
+  }
+
+  async updateCohort(
+    cohortId: string,
+    input: UpdateCohortInput,
+  ): Promise<CohortRecord | null> {
+    const repository = this.dataSource.getRepository(Cohort);
+    const updateInput: Partial<Cohort> = {};
+    if (input.name !== undefined) updateInput.name = input.name;
+    if (input.startDate !== undefined) updateInput.startDate = input.startDate;
+    if (input.endDate !== undefined) updateInput.endDate = input.endDate;
+
+    const result = await repository.update(
+      { id: cohortId, status: CohortStatus.ACTIVE },
+      updateInput,
+    );
+    if (result.affected !== 1) return null;
+
+    const updated = await repository.findOne({ where: { id: cohortId } });
+    return updated ? this.toRecord(updated) : null;
   }
 
   async graduateCohort(
