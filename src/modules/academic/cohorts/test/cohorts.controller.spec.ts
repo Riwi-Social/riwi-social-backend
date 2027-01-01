@@ -11,6 +11,7 @@ describe('CohortsController', () => {
   let cohortsService: {
     createCohort: ReturnType<typeof vi.fn>;
     findAll: ReturnType<typeof vi.fn>;
+    updateCohort: ReturnType<typeof vi.fn>;
     graduateCohort: ReturnType<typeof vi.fn>;
   };
 
@@ -20,6 +21,9 @@ describe('CohortsController', () => {
         id: '11111111-1111-4111-8111-111111111111',
       }),
       findAll: vi.fn().mockResolvedValue([]),
+      updateCohort: vi.fn().mockResolvedValue({
+        id: '11111111-1111-4111-8111-111111111111',
+      }),
       graduateCohort: vi.fn().mockResolvedValue({
         id: '11111111-1111-4111-8111-111111111111',
         status: CohortStatus.FINISHED,
@@ -53,6 +57,18 @@ describe('CohortsController', () => {
     await controller.create(dto);
 
     expect(cohortsService.createCohort).toHaveBeenCalledWith(dto);
+  });
+
+  it('delegates cohort update to CohortsService', async () => {
+    const cohortId = '11111111-1111-4111-8111-111111111111';
+    const dto = {
+      name: 'Cohort 2027 - Updated',
+      endDate: '2027-07-30',
+    };
+
+    await controller.update(cohortId, dto);
+
+    expect(cohortsService.updateCohort).toHaveBeenCalledWith(cohortId, dto);
   });
 
   it('delegates cohort listing to CohortsService', async () => {

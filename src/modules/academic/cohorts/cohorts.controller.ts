@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -27,6 +28,7 @@ import { Role } from '../../../shared/enums/domain.enums.js';
 import { CohortsService } from './cohorts.service.js';
 import { CreateCohortDto } from './dto/create-cohort.dto.js';
 import { GraduateCohortDto } from './dto/graduate-cohort.dto.js';
+import { UpdateCohortDto } from './dto/update-cohort.dto.js';
 
 @ApiTags('Cohorts')
 @ApiBearerAuth()
@@ -53,6 +55,16 @@ export class CohortsController {
   @ApiCreatedResponse({ description: 'Cohort created successfully' })
   create(@Body() dto: CreateCohortDto) {
     return this.cohortsService.createCohort(dto);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Edit an active cohort (Admin only)' })
+  @ApiOkResponse({ description: 'Cohort edited successfully' })
+  update(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) cohortId: string,
+    @Body() dto: UpdateCohortDto,
+  ) {
+    return this.cohortsService.updateCohort(cohortId, dto);
   }
 
   @Post(':id/graduate')
